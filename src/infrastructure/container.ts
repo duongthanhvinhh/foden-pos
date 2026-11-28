@@ -22,7 +22,7 @@ import { SupabaseContactRepository } from "@/modules/contact/infrastructure/cont
 import { GoalService } from "@/modules/goals/application/goal.service";
 import { createGoalProgressRepository, createGoalRepository } from "@/modules/goals/infrastructure/goal.repository";
 import { HabitService } from "@/modules/habits/application/habit.service";
-import { createHabitRepository, SupabaseHabitLogRepository } from "@/modules/habits/infrastructure/habit.repository";
+import { createHabitRepository, SupabaseHabitLogRepository, SupabaseLinkedActivityReader } from "@/modules/habits/infrastructure/habit.repository";
 import { KnowledgeService } from "@/modules/knowledge/application/knowledge.service";
 import { createNoteCategoryRepository, SupabaseNoteRepository } from "@/modules/knowledge/infrastructure/note.repository";
 import { LearningService } from "@/modules/learning/application/learning.service";
@@ -69,7 +69,7 @@ export const getAppContainer = cache(async () => {
   const goals = new GoalService(createGoalRepository(db), createGoalProgressRepository(db), clock);
   const calendar = new CalendarService(createCalendarEventRepository(db), clock);
   const learning = new LearningService(createLearningTrackRepository(db), createLearningSubjectRepository(db), createLearningLogRepository(db), clock);
-  const habits = new HabitService(createHabitRepository(db), new SupabaseHabitLogRepository(db), clock);
+  const habits = new HabitService(createHabitRepository(db), new SupabaseHabitLogRepository(db), clock, new SupabaseLinkedActivityReader(db));
   const reading = new ReadingService(createBookRepository(db), createBookNoteRepository(db), clock);
   const sports = new SportService(createSportRepository(db), createSportMetricRepository(db), createSportSessionRepository(db), clock);
   const profile = new ProfileService(new SupabaseProfileRepository(db), supabaseCollectionRepositories(db), user.id);

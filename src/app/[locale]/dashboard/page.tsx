@@ -80,7 +80,7 @@ export default async function DashboardHome() {
                 <span aria-hidden>{s.habit.icon}</span>
                 <span className="min-w-0 flex-1 truncate text-sm">{s.habit.name}</span>
                 <span className="text-xs text-muted-foreground tabular-nums">🔥 {s.current}</span>
-                <HabitToggle size="sm" habitId={s.habit.id} date={habitOverview.today} done={s.doneToday} color={s.habit.color} label={s.habit.name} />
+                <HabitToggle size="sm" habitId={s.habit.id} day={s.today} color={s.habit.color} label={s.habit.name} />
               </div>
             ))}
           </Card>

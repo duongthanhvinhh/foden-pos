@@ -291,7 +291,16 @@
     "thisWeek": "{done}/{target} tuần này",
     "checkIn": "Điểm danh",
     "done": "Đã xong",
-    "empty": "Chưa có thói quen nào."
+    "empty": "Chưa có thói quen nào.",
+    "link": "Liên kết với",
+    "linkNone": "Không liên kết (chỉ tick tay)",
+    "linkStudy": "Học tập: {name}",
+    "linkAnySport": "Thể thao: bất kỳ môn nào",
+    "linkSport": "Thể thao: {name}",
+    "linkHint": "Ghi một buổi học/buổi tập tương ứng sẽ tự đánh dấu thói quen cho ngày đó. Vẫn có thể tick tay như bình thường.",
+    "linkedTo": "Tự đánh dấu khi có: {source}",
+    "autoFrom": "Tự động từ {source} · {minutes} phút",
+    "autoUndoHint": "Xóa buổi học/buổi tập đó nếu muốn bỏ đánh dấu"
   },
   "knowledge": {
     "title": "Kho tri thức",

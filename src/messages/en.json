@@ -291,7 +291,16 @@
     "thisWeek": "{done}/{target} this week",
     "checkIn": "Check in",
     "done": "Done",
-    "empty": "No habits yet."
+    "empty": "No habits yet.",
+    "link": "Linked to",
+    "linkNone": "Not linked (manual check-ins only)",
+    "linkStudy": "Study: {name}",
+    "linkAnySport": "Sports: any sport",
+    "linkSport": "Sports: {name}",
+    "linkHint": "Logging a matching study or sport session checks the habit off for that day. Manual check-ins still work.",
+    "linkedTo": "Checked off by: {source}",
+    "autoFrom": "Automatically from {source} · {minutes} min",
+    "autoUndoHint": "Delete that session to undo it"
   },
   "knowledge": {
     "title": "Knowledge Base",

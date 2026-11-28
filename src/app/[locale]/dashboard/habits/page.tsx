@@ -1,4 +1,4 @@
-import { Flame, Pencil, Plus, Trash2 } from "lucide-react";
+import { Flame, Link2, Pencil, Plus, Trash2 } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ConfirmButton } from "@/components/shared/action-button";
 import { Field, FieldGrid } from "@/components/shared/field";
@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { addDays, dailySeries } from "@/core/dates";
 import { getAppContainer } from "@/infrastructure/container";
-import type { Habit } from "@/modules/habits/domain/habit";
+import { habitLinkValue, type Habit } from "@/modules/habits/domain/habit";
 import { deleteHabit, saveHabit } from "@/modules/habits/presentation/actions";
 import { HabitToggle } from "@/modules/habits/presentation/habit-toggle";
 
@@ -18,8 +18,16 @@ export default async function HabitsPage() {
   const t = await getTranslations("habits");
   const c = await getTranslations("common");
   const format = await getFormatter();
-  const { habits } = await getAppContainer();
-  const { summaries, logs, today } = await habits.overview(182);
+  const { habits, learning, sports } = await getAppContainer();
+  const [{ summaries, logs, today }, tracks, sportList] = await Promise.all([habits.overview(182), learning.listTracks(), sports.listSports()]);
+  // "Linked to" choices: logging one of these checks the habit off for that day.
+  const linkOptions = [
+    { value: "none", label: t("linkNone") },
+    ...tracks.map((tr) => ({ value: `learning_track:${tr.id}`, label: t("linkStudy", { name: tr.name }) })),
+    { value: "sport:", label: t("linkAnySport") },
+    ...sportList.map((sp) => ({ value: `sport:${sp.id}`, label: t("linkSport", { name: sp.name }) })),
+  ];
+  const linkLabel = (h: Habit) => linkOptions.find((o) => o.value === habitLinkValue(h))?.label;
   const heat = dailySeries(logs, (l) => l.loggedOn, () => 1, addDays(today, -181), today);
 
   const form = (h?: Habit) => (
@@ -29,6 +37,7 @@ export default async function HabitsPage() {
       <Field name="color" label={t("color")} type="color" defaultValue={h?.color ?? "#22c55e"} />
       <Field name="targetPerWeek" label={t("targetPerWeek")} type="number" min={1} max={7} defaultValue={h?.targetPerWeek ?? 7} />
       <Field name="sortOrder" label={c("sortOrder")} type="number" defaultValue={h?.sortOrder ?? 0} />
+      <Field name="link" label={t("link")} type="select" options={linkOptions} defaultValue={h ? habitLinkValue(h) : "none"} hint={t("linkHint")} className="sm:col-span-2" />
       <Field name="archived" label={t("archived")} type="checkbox" defaultValue={h?.archived ?? false} />
     </FieldGrid>
   );
@@ -57,14 +66,19 @@ export default async function HabitsPage() {
                   <p className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Flame className="size-3.5 text-warning" /> {t("streak", { count: s.current })} · {t("longest", { count: s.longest })}
                   </p>
+                  {s.habit.linkType !== "none" && linkLabel(s.habit) ? (
+                    <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
+                      <Link2 className="size-3.5 shrink-0" /> {t("linkedTo", { source: linkLabel(s.habit) ?? "" })}
+                    </p>
+                  ) : null}
                 </div>
-                <HabitToggle habitId={s.habit.id} date={today} done={s.doneToday} color={s.habit.color} label={`${t("checkIn")}: ${s.habit.name}`} />
+                <HabitToggle habitId={s.habit.id} day={s.today} color={s.habit.color} label={`${t("checkIn")}: ${s.habit.name}`} />
               </div>
               <div className="flex justify-between gap-1">
                 {s.last7.map((d) => (
                   <div key={d.date} className="flex flex-col items-center gap-1">
                     <span className="text-[10px] text-muted-foreground">{format.dateTime(new Date(d.date), { weekday: "narrow", timeZone: "UTC" })}</span>
-                    <HabitToggle size="sm" habitId={s.habit.id} date={d.date} done={d.done} color={s.habit.color} label={`${s.habit.name} ${d.date}`} />
+                    <HabitToggle size="sm" habitId={s.habit.id} day={d} color={s.habit.color} label={`${s.habit.name} ${d.date}`} />
                   </div>
                 ))}
               </div>

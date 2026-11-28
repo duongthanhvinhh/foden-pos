@@ -4,7 +4,7 @@ import { getAppContainer } from "@/infrastructure/container";
 import { createFormAction, runAction, uuidArg, withOptionalId } from "@/infrastructure/http/create-action";
 import { learningLogInputSchema, learningSubjectInputSchema, learningTrackInputSchema } from "../domain/learning";
 
-const paths = ["/", "/dashboard", "/dashboard/learning", "/dashboard/analytics"];
+const paths = ["/", "/dashboard", "/dashboard/habits", "/dashboard/learning", "/dashboard/analytics"];
 
 export const saveTrack = createFormAction(
   withOptionalId(learningTrackInputSchema),

@@ -4,7 +4,7 @@ import { getAppContainer } from "@/infrastructure/container";
 import { createFormAction, optionalId, runAction, uuidArg, withOptionalId } from "@/infrastructure/http/create-action";
 import { sportInputSchema, sportMetricInputSchema, sportSessionInputSchema } from "../domain/sport";
 
-const paths = ["/dashboard", "/dashboard/sports", "/dashboard/analytics"];
+const paths = ["/dashboard", "/dashboard/habits", "/dashboard/sports", "/dashboard/analytics"];
 
 export const saveSport = createFormAction(
   withOptionalId(sportInputSchema),
