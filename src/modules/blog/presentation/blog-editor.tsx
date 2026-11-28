@@ -68,7 +68,7 @@ export function BlogEditor({
         </div>
         <Card className="flex h-fit flex-col gap-4 p-4 lg:sticky lg:top-20">
           <Field name="status" label={c("status")} type="select" defaultValue={post?.status ?? "draft"} options={[{ value: "draft", label: t("draft") }, { value: "published", label: t("published") }]} />
-          <Field name="locale" label={t("postLocale")} type="select" defaultValue={post?.locale ?? defaultLocale} options={[{ value: "en", label: "English" }, { value: "vi", label: "Tiếng Việt" }]} />
+          <Field name="locale" label={t("postLocale")} type="select" defaultValue={post?.locale ?? defaultLocale} options={[{ value: "en", label: "English" }, { value: "vi", label: "Tiếng Việt" }]} /> {/* i18n-ignore: language names are shown in their own language */}
           <Field name="slug" label={t("slug")} hint={t("slugHint")} defaultValue={post?.slug} />
           <Field name="categoryId" label={c("category")} type="select" defaultValue={post?.categoryId ?? ""} options={[{ value: "", label: c("none") }, ...categories.map((x) => ({ value: x.id, label: x.name }))]} />
           <Field name="tags" label={c("tags")} hint={c("tagsHint")} defaultValue={post?.tags.join(", ")} />

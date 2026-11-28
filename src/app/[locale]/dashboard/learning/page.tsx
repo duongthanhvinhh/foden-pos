@@ -36,13 +36,13 @@ export default async function LearningPage() {
   const trackForm = (tr?: LearningTrack) => (
     <FieldGrid>
       <Field name="name" label={c("title")} defaultValue={tr?.name} required />
-      <Field name="kind" label={t("kind")} type="select" defaultValue={tr?.kind ?? "custom"} options={trackKinds.map((k) => ({ value: k, label: k }))} />
+      <Field name="kind" label={t("kind")} type="select" defaultValue={tr?.kind ?? "custom"} options={trackKinds.map((k) => ({ value: k, label: t(`kind_${k}`) }))} />
       <Field name="currentLevel" label={t("currentLevel")} defaultValue={tr?.currentLevel} />
       <Field name="targetLevel" label={t("targetLevel")} defaultValue={tr?.targetLevel} />
       <Field name="baselineScore" label={t("baselineScore")} type="number" step="any" defaultValue={tr?.baselineScore} />
       <Field name="currentScore" label={t("currentScore")} type="number" step="any" defaultValue={tr?.currentScore} />
       <Field name="targetScore" label={t("targetScore")} type="number" step="any" defaultValue={tr?.targetScore} />
-      <Field name="progress" label={`${c("progress")} (%)`} type="number" min={0} max={100} defaultValue={tr?.progress ?? 0} hint="Used when scores are not set" />
+      <Field name="progress" label={`${c("progress")} (%)`} type="number" min={0} max={100} defaultValue={tr?.progress ?? 0} hint={t("progressHint")} />
       <Field name="targetDate" label={t("targetDate")} type="date" defaultValue={tr?.targetDate} />
       <Field name="isPublic" label={c("public")} type="checkbox" defaultValue={tr?.isPublic ?? true} />
       <TranslationFields
@@ -74,7 +74,7 @@ export default async function LearningPage() {
         <Field name="trackId" label={t("track")} type="select" options={trackOptions} required />
         <Field name="loggedOn" label={c("date")} type="date" defaultValue={dash.today} required />
         <Field name="minutes" label={t("minutes")} type="number" min={1} max={1440} defaultValue={30} required />
-        <Field name="activity" label={t("activity")} placeholder="Listening, HSK vocab, thesis…" />
+        <Field name="activity" label={t("activity")} placeholder={t("activityPlaceholder")} />
       </FieldGrid>
       <Field name="notes" label={c("notes")} type="textarea" />
     </FormDialog>
@@ -97,7 +97,7 @@ export default async function LearningPage() {
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={t("today")} value={formatMinutes(dash.totals.today)} icon={Timer} />
-        <StatCard label={t("week")} value={formatMinutes(dash.totals.week)} hint={`${percent(dash.totals.week, prefs.weeklyStudyGoalMinutes)}% of ${formatMinutes(prefs.weeklyStudyGoalMinutes)}`} icon={Clock} />
+        <StatCard label={t("week")} value={formatMinutes(dash.totals.week)} hint={t("weekGoalHint", { percent: percent(dash.totals.week, prefs.weeklyStudyGoalMinutes), goal: formatMinutes(prefs.weeklyStudyGoalMinutes) })} icon={Clock} />
         <StatCard label={t("month")} value={formatMinutes(dash.totals.month)} icon={CalendarCheck} />
         <StatCard label={t("average")} value={formatMinutes(dash.totals.dailyAverage30)} hint={`${dash.totals.activeDays30}/30 ${c("days")}`} icon={TrendingUp} />
       </div>

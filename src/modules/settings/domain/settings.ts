@@ -24,7 +24,7 @@ const isValidTimeZone = (tz: string) => {
 };
 
 export const userSettingsInputSchema = z.object({
-  timezone: z.string().refine(isValidTimeZone, "Unknown timezone"),
+  timezone: z.string().refine(isValidTimeZone, "unknownTimezone"),
   locale: z.enum(["en", "vi"]),
   weeklyStudyGoalMinutes: fd.int(0, 10080),
   monthlyReadingGoal: fd.int(0, 100),

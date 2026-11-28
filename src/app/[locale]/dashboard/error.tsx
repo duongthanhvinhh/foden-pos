@@ -14,7 +14,7 @@ export default function ErrorBoundary({ error, reset }: { error: Error & { diges
       <div>
         <h2 className="text-xl font-semibold">{t("errorTitle")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{t("errorBody")}</p>
-        {error.digest ? <p className="mt-1 font-mono text-xs text-muted-foreground">ref {error.digest}</p> : null}
+        {error.digest ? <p className="mt-1 font-mono text-xs text-muted-foreground">{t("errorRef", { ref: error.digest })}</p> : null}
         <Button className="mt-6" onClick={reset}>
           {t("retry")}
         </Button>

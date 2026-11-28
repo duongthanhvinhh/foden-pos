@@ -4,7 +4,7 @@ import { entityBase, nullableString } from "@/core/entity";
 /** Anonymous by design: visitors send only a subject and a message (no name or email). */
 export const contactMessageInputSchema = z.object({
   subject: z.string().trim().min(1, "Required").max(200),
-  message: z.string().trim().min(10, "At least 10 characters").max(5000),
+  message: z.string().trim().min(10).max(5000),
   /** Honeypot: must stay empty. Bots fill every field. */
   website: z.string().max(0).optional().or(z.literal("")),
   /** Epoch ms when the form rendered; submissions under 3 s are treated as bots. */

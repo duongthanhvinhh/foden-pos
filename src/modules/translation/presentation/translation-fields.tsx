@@ -55,7 +55,9 @@ export function TranslationFields({
             onChange={(e) => setSource(e.target.value as ContentLocale)}
             className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
           >
+            {/* i18n-ignore: language names are shown in their own language */}
             <option value="en">English</option>
+            {/* i18n-ignore: language name */}
             <option value="vi">Tiếng Việt</option>
           </select>
           <p className="text-xs text-muted-foreground">{t("writtenInHint", { language: t(`lang_${target}`) })}</p>

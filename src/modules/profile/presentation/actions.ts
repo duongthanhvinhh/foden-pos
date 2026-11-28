@@ -2,10 +2,10 @@
 
 import { z } from "zod";
 import { ValidationError } from "@/core/errors";
-import { formDataToObject, zodFieldErrors } from "@/core/validation";
+import { formDataToObject } from "@/core/validation";
 import type { ActionState } from "@/core/action-state";
 import { getAppContainer } from "@/infrastructure/container";
-import { createFormAction, revalidateApp, runAction, toErrorState, uuidArg } from "@/infrastructure/http/create-action";
+import { createFormAction, revalidateApp, runAction, toErrorState, uuidArg, validationErrorState } from "@/infrastructure/http/create-action";
 import { scheduleTranslation } from "@/modules/translation/presentation/schedule";
 import { pickFields, translatableFields } from "@/modules/translation/domain/translation";
 import { getLocale } from "next-intl/server";
@@ -38,7 +38,7 @@ export async function saveCollectionItem(_prev: ActionState, formData: FormData)
     const key = collectionKey.parse(raw.__collection);
     const id = typeof raw.id === "string" && raw.id ? uuidArg.parse(raw.id) : null;
     const parsed = profileCollections[key].input.safeParse(raw);
-    if (!parsed.success) throw new ValidationError("Please check the highlighted fields.", zodFieldErrors(parsed.error));
+    if (!parsed.success) return validationErrorState(parsed.error);
     const c = await getAppContainer();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const saved = (await c.profile.saveCollectionItem(key, id, parsed.data as any)) as unknown as Record<string, unknown> & { id: string; isPublic: boolean; contentLocale?: "en" | "vi" };
@@ -80,7 +80,7 @@ export async function setProfileAsset(kind: "avatar" | "cv", url: string, origin
       const c = await getAppContainer();
       const data = uploadSchema.parse({ kind, url, originalUrl });
       for (const u of [data.url, data.originalUrl]) {
-        if (u && !u.includes(`/${c.user.id}/`)) throw new ValidationError("File is outside your storage folder");
+        if (u && !u.includes(`/${c.user.id}/`)) throw new ValidationError("File is outside your storage folder", {}, { key: "storageFolder" });
       }
       if (data.kind === "avatar") await c.profile.setAvatar(data.url, data.originalUrl ?? null);
       else await c.profile.setCv(data.url);
@@ -108,7 +108,7 @@ export async function importSampleContent(collection: string) {
     async () => {
       const key = sampleKey.parse(collection);
       const c = await getAppContainer();
-      if ((await c.profile.listCollection(key)).length > 0) throw new ValidationError("This section already has items.");
+      if ((await c.profile.listCollection(key)).length > 0) throw new ValidationError("This section already has items.", {}, { key: "sectionNotEmpty" });
       const locale = (await getLocale()) === "vi" ? "vi" : "en";
       const other = locale === "vi" ? "en" : "vi";
       const { entityType, items } = sampleCollections[key];

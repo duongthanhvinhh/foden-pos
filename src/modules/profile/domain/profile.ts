@@ -155,7 +155,7 @@ export const socialLinkInputSchema = z
   })
   .superRefine((v, ctx) => {
     const ok = v.platform === "email" ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.url.replace(/^mailto:/, "")) : /^https?:\/\//.test(v.url);
-    if (!ok) ctx.addIssue({ code: "custom", path: ["url"], message: v.platform === "email" ? "Invalid email" : "Must start with http(s)://" });
+    if (!ok) ctx.addIssue({ code: "custom", path: ["url"], message: v.platform === "email" ? "invalidEmail" : "httpUrl" });
   });
 
 const translatableEntity = {
@@ -254,12 +254,12 @@ export const focusAreaInputSchema = z
   .transform((v, ctx) => {
     const mode = parseFocusMode(v.mode);
     if (!mode) {
-      ctx.addIssue({ code: "custom", path: ["mode"], message: "Invalid kind" });
+      ctx.addIssue({ code: "custom", path: ["mode"], message: "invalidOption" });
       return z.NEVER;
     }
     const manualTarget = mode.kind === "target" && mode.source === "manual";
-    if (manualTarget && v.progress === null) ctx.addIssue({ code: "custom", path: ["progress"], message: "Required for a goal with a target" });
-    if (mode.kind === "ongoing" && !v.currentLabel) ctx.addIssue({ code: "custom", path: ["currentLabel"], message: "Describe what you are doing now" });
+    if (manualTarget && v.progress === null) ctx.addIssue({ code: "custom", path: ["progress"], message: "progressRequired" });
+    if (mode.kind === "ongoing" && !v.currentLabel) ctx.addIssue({ code: "custom", path: ["currentLabel"], message: "nowRequired" });
     const { mode: _mode, ...rest } = v;
     return { ...rest, ...mode, progress: manualTarget ? (v.progress ?? 0) : 0 };
   });

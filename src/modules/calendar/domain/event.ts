@@ -30,12 +30,12 @@ export const calendarEventInputSchema = z
     endAt: fd.dateTime(),
     allDay: fd.checkbox(),
   })
-  .refine((e) => e.endAt >= e.startAt, { path: ["endAt"], message: "End must be after start" });
+  .refine((e) => e.endAt >= e.startAt, { path: ["endAt"], message: "endAfterStart" });
 export type CalendarEventInput = z.infer<typeof calendarEventInputSchema>;
 
 export const moveEventSchema = z
   .object({ id: z.string().uuid(), startAt: z.string().datetime({ offset: true }), endAt: z.string().datetime({ offset: true }) })
-  .refine((e) => e.endAt >= e.startAt, { message: "End must be after start" });
+  .refine((e) => e.endAt >= e.startAt, { path: ["endAt"], message: "endAfterStart" });
 
 export type CalendarEventRepository = CrudRepository<CalendarEvent, Partial<CalendarEventInput>>;
 

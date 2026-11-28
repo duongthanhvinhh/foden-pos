@@ -21,6 +21,6 @@ export async function POST(request: NextRequest) {
     revalidatePath("/[locale]/dashboard/analytics", "page");
     return NextResponse.json(insight);
   } catch (error) {
-    return errorResponse(error, "api/ai/insights");
+    return errorResponse(error, "api/ai/insights", request);
   }
 }

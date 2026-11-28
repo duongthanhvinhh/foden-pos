@@ -13,7 +13,7 @@ export async function translateAllPublicContent() {
     "translation.translateAll",
     async () => {
       const c = await getAppContainer();
-      if (!c.translations.enabled) throw new ValidationError("GEMINI_API_KEY is not configured");
+      if (!c.translations.enabled) throw new ValidationError("GEMINI_API_KEY is not configured", {}, { key: "aiNotConfigured" });
 
       const requests: SyncRequest[] = [];
       const me = await c.profile.getProfile();

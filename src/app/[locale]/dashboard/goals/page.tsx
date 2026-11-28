@@ -32,7 +32,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
       <Field name="title" label={c("title")} defaultValue={g?.title} required className="sm:col-span-2" />
       <Field name="description" label={c("description")} type="textarea" defaultValue={g?.description} className="sm:col-span-2" />
       <Field name="horizon" label={t("horizon")} type="select" defaultValue={g?.horizon ?? "short"} options={[{ value: "short", label: t("short") }, { value: "long", label: t("long") }]} />
-      <Field name="category" label={c("category")} type="select" defaultValue={g?.category ?? "personal"} options={goalCategories.map((v) => ({ value: v, label: v }))} />
+      <Field name="category" label={c("category")} type="select" defaultValue={g?.category ?? "personal"} options={goalCategories.map((v) => ({ value: v, label: t(`category_${v}`) }))} />
       <Field name="priority" label={c("priority")} type="select" defaultValue={g?.priority ?? "medium"} options={(["low", "medium", "high"] as const).map((v) => ({ value: v, label: c(v) }))} />
       <Field name="progress" label={`${c("progress")} (%)`} type="number" min={0} max={100} defaultValue={g?.progress ?? 0} />
       <Field name="startDate" label={t("startDate")} type="date" defaultValue={g?.startDate ?? today} required />
@@ -100,7 +100,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   <Badge variant="secondary">{t(g.horizon)}</Badge>
-                  <Badge variant="outline">{g.category}</Badge>
+                  <Badge variant="outline">{t(`category_${g.category}`)}</Badge>
                   <Badge variant={g.priority === "high" ? "destructive" : "secondary"}>{c(g.priority)}</Badge>
                   {g.status === "active" ? behind ? <Badge variant="warning">{isOverdue(g, today) ? t("overdue") : t("behind")}</Badge> : <Badge>{t("onTrack")}</Badge> : null}
                 </div>

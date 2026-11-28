@@ -147,9 +147,9 @@ export class GeminiLanguageModel implements LanguageModel {
 /** Used when GEMINI_API_KEY is absent so the rest of the app keeps working. */
 export class UnavailableLanguageModel implements LanguageModel {
   async chatWithTools(): Promise<never> {
-    throw new ExternalServiceError("Gemini (GEMINI_API_KEY not configured)");
+    throw new ExternalServiceError("Gemini (GEMINI_API_KEY not configured)", undefined, { key: "aiNotConfigured" });
   }
   async generateJson(): Promise<never> {
-    throw new ExternalServiceError("Gemini (GEMINI_API_KEY not configured)");
+    throw new ExternalServiceError("Gemini (GEMINI_API_KEY not configured)", undefined, { key: "aiNotConfigured" });
   }
 }

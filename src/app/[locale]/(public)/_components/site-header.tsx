@@ -12,10 +12,10 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/75 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <span className="grid size-7 place-items-center rounded-lg bg-primary-strong text-xs font-bold text-primary-foreground">OS</span>
-          <span className="hidden sm:inline">POS</span>
+          <span className="grid size-7 place-items-center rounded-lg bg-primary-strong text-xs font-bold text-primary-foreground">OS</span> {/* i18n-ignore: brand */}
+          <span className="hidden sm:inline">POS</span> {/* i18n-ignore: brand */}
         </Link>
-        <nav aria-label="Primary" className="hidden flex-1 items-center gap-1 lg:flex">
+        <nav aria-label={t("primaryNav")} className="hidden flex-1 items-center gap-1 lg:flex">
           {anchors.map((a) => (
             <Link key={a} href={`/#${a}`} className="rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
               {t(a)}

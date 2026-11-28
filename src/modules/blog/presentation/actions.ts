@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { ValidationError } from "@/core/errors";
 import { getAppContainer } from "@/infrastructure/container";
 import { createFormAction, runAction, uuidArg, withOptionalId } from "@/infrastructure/http/create-action";
 import { translatableFields } from "@/modules/translation/domain/translation";
@@ -57,7 +58,7 @@ export async function registerBlogImage(input: z.input<typeof imageSchema>) {
   return runAction("blog.registerImage", async () => {
     const c = await getAppContainer();
     const data = imageSchema.parse(input);
-    if (!data.storagePath.startsWith(`${c.user.id}/`)) throw new Error("Invalid storage path");
+    if (!data.storagePath.startsWith(`${c.user.id}/`)) throw new ValidationError("Invalid storage path", {}, { key: "storageFolder" });
     await c.blogImages.register(data);
   });
 }

@@ -35,7 +35,7 @@ export const fd = {
       emptyToUndefined,
       z
         .string()
-        .refine((v) => !Number.isNaN(Date.parse(v)), "Invalid date/time")
+        .refine((v) => !Number.isNaN(Date.parse(v)), "invalidDateTime")
         .transform((v) => new Date(v).toISOString()),
     ),
   url: () => z.preprocess((v) => emptyToUndefined(v) ?? null, z.string().url().max(500).nullable()),

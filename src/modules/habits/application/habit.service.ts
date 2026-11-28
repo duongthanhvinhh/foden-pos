@@ -30,7 +30,7 @@ export class HabitService {
 
   /** Idempotent daily check-in toggle. Future dates are rejected. */
   async toggle(habitId: string, date: string): Promise<{ done: boolean }> {
-    if (date > this.clock.today()) throw new ValidationError("Cannot check in for a future date");
+    if (date > this.clock.today()) throw new ValidationError("Cannot check in for a future date", {}, { key: "futureCheckIn" });
     const existing = await this.logs.findByHabitAndDate(habitId, date);
     if (existing) {
       await this.logs.delete(existing.id);

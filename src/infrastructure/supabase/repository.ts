@@ -11,7 +11,7 @@ const log = createLogger("repository");
 export function mapPostgrestError(error: PostgrestError, entity: string): Error {
   switch (error.code) {
     case "23505":
-      return new ConflictError(`${entity} already exists`, { cause: error, publicMessage: `This ${entity.toLowerCase()} already exists.` });
+      return new ConflictError(`${entity} already exists`, { cause: error, publicMessage: `This ${entity.toLowerCase()} already exists.`, text: { key: "duplicate" } });
     case "23503":
       return new ValidationError(`${entity} references a missing record`);
     case "23514":

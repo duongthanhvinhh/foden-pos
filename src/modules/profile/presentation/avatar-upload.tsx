@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { cropImage, prepareOriginal } from "@/components/shared/crop-image";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { uploadToStorage } from "@/infrastructure/supabase/upload";
+import { UploadError, uploadErrorMessage, uploadToStorage } from "@/infrastructure/supabase/upload";
 import { setProfileAsset } from "./actions";
 
 /** The source can be large: the crop is 512×512 and the stored original is capped at 2048 px. */
@@ -22,6 +22,7 @@ const MAX_ZOOM = 4;
  */
 export function AvatarUpload({ userId }: { userId: string }) {
   const t = useTranslations("profile");
+  const tu = useTranslations("upload");
   const c = useTranslations("common");
   const input = useRef<HTMLInputElement>(null);
   const [src, setSrc] = useState<string | null>(null);
@@ -60,11 +61,11 @@ export function AvatarUpload({ userId }: { userId: string }) {
         uploadToStorage("avatars", userId, original, "original"),
       ]);
       const state = await setProfileAsset("avatar", croppedUpload.url, originalUpload.url);
-      if (state.status === "error") throw new Error(state.message);
+      if (state.status === "error") return void toast.error(state.message);
       toast.success(t("avatarSaved"));
       setSrc(null);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("avatarFailed"));
+      toast.error(e instanceof UploadError ? uploadErrorMessage(e, tu) : t("avatarFailed"));
     } finally {
       setBusy(false);
     }

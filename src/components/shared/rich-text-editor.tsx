@@ -3,6 +3,7 @@
 import Image from "@tiptap/extension-image";
 import { TableKit } from "@tiptap/extension-table";
 import { Placeholder } from "@tiptap/extensions";
+import { useTranslations } from "next-intl";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
@@ -26,7 +27,7 @@ import {
 import { useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { cn } from "@/core/utils";
-import { uploadToStorage } from "@/infrastructure/supabase/upload";
+import { uploadErrorMessage, uploadToStorage } from "@/infrastructure/supabase/upload";
 
 function ToolButton({ onClick, active, label, children, disabled }: { onClick: () => void; active?: boolean; label: string; children: ReactNode; disabled?: boolean }) {
   return (
@@ -49,6 +50,7 @@ function ToolButton({ onClick, active, label, children, disabled }: { onClick: (
 }
 
 function Toolbar({ editor, onImage, uploading }: { editor: Editor; onImage?: () => void; uploading: boolean }) {
+  const t = useTranslations("editor");
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -69,26 +71,26 @@ function Toolbar({ editor, onImage, uploading }: { editor: Editor; onImage?: () 
   });
   const chain = () => editor.chain().focus();
   return (
-    <div className="sticky top-14 z-10 flex flex-wrap gap-0.5 border-b bg-card/95 p-1.5 backdrop-blur" role="toolbar" aria-label="Formatting">
-      <ToolButton label="Bold (Ctrl+B)" active={s.bold} onClick={() => chain().toggleBold().run()}><Bold /></ToolButton>
-      <ToolButton label="Italic (Ctrl+I)" active={s.italic} onClick={() => chain().toggleItalic().run()}><Italic /></ToolButton>
-      <ToolButton label="Strikethrough" active={s.strike} onClick={() => chain().toggleStrike().run()}><Strikethrough /></ToolButton>
-      <ToolButton label="Inline code" active={s.code} onClick={() => chain().toggleCode().run()}><Code /></ToolButton>
+    <div className="sticky top-14 z-10 flex flex-wrap gap-0.5 border-b bg-card/95 p-1.5 backdrop-blur" role="toolbar" aria-label={t("toolbar")}>
+      <ToolButton label={t("bold")} active={s.bold} onClick={() => chain().toggleBold().run()}><Bold /></ToolButton>
+      <ToolButton label={t("italic")} active={s.italic} onClick={() => chain().toggleItalic().run()}><Italic /></ToolButton>
+      <ToolButton label={t("strike")} active={s.strike} onClick={() => chain().toggleStrike().run()}><Strikethrough /></ToolButton>
+      <ToolButton label={t("inlineCode")} active={s.code} onClick={() => chain().toggleCode().run()}><Code /></ToolButton>
       <span className="mx-1 w-px bg-border" />
-      <ToolButton label="Heading 2 (##)" active={s.h2} onClick={() => chain().toggleHeading({ level: 2 }).run()}><Heading2 /></ToolButton>
-      <ToolButton label="Heading 3 (###)" active={s.h3} onClick={() => chain().toggleHeading({ level: 3 }).run()}><Heading3 /></ToolButton>
-      <ToolButton label="Bullet list (-)" active={s.bullet} onClick={() => chain().toggleBulletList().run()}><List /></ToolButton>
-      <ToolButton label="Numbered list (1.)" active={s.ordered} onClick={() => chain().toggleOrderedList().run()}><ListOrdered /></ToolButton>
-      <ToolButton label="Quote (>)" active={s.quote} onClick={() => chain().toggleBlockquote().run()}><Quote /></ToolButton>
-      <ToolButton label="Code block (```)" active={s.codeBlock} onClick={() => chain().toggleCodeBlock().run()}><SquareCode /></ToolButton>
-      <ToolButton label="Divider (---)" onClick={() => chain().setHorizontalRule().run()}><Minus /></ToolButton>
+      <ToolButton label={t("heading2")} active={s.h2} onClick={() => chain().toggleHeading({ level: 2 }).run()}><Heading2 /></ToolButton>
+      <ToolButton label={t("heading3")} active={s.h3} onClick={() => chain().toggleHeading({ level: 3 }).run()}><Heading3 /></ToolButton>
+      <ToolButton label={t("bulletList")} active={s.bullet} onClick={() => chain().toggleBulletList().run()}><List /></ToolButton>
+      <ToolButton label={t("orderedList")} active={s.ordered} onClick={() => chain().toggleOrderedList().run()}><ListOrdered /></ToolButton>
+      <ToolButton label={t("quote")} active={s.quote} onClick={() => chain().toggleBlockquote().run()}><Quote /></ToolButton>
+      <ToolButton label={t("codeBlock")} active={s.codeBlock} onClick={() => chain().toggleCodeBlock().run()}><SquareCode /></ToolButton>
+      <ToolButton label={t("divider")} onClick={() => chain().setHorizontalRule().run()}><Minus /></ToolButton>
       <span className="mx-1 w-px bg-border" />
       <ToolButton
-        label="Link"
+        label={t("link")}
         active={s.link}
         onClick={() => {
           const previous = editor.getAttributes("link").href as string | undefined;
-          const url = window.prompt("URL", previous ?? "https://");
+          const url = window.prompt(t("linkPrompt"), previous ?? "https://");
           if (url === null) return;
           if (url === "") chain().unsetLink().run();
           else if (/^(https?:|mailto:)/.test(url)) chain().extendMarkRange("link").setLink({ href: url }).run();
@@ -96,13 +98,13 @@ function Toolbar({ editor, onImage, uploading }: { editor: Editor; onImage?: () 
       >
         <Link2 />
       </ToolButton>
-      <ToolButton label="Insert table" onClick={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><TableIcon /></ToolButton>
+      <ToolButton label={t("table")} onClick={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><TableIcon /></ToolButton>
       {onImage ? (
-        <ToolButton label="Upload image" onClick={onImage} disabled={uploading}><ImagePlus /></ToolButton>
+        <ToolButton label={t("image")} onClick={onImage} disabled={uploading}><ImagePlus /></ToolButton>
       ) : null}
       <span className="ml-auto" />
-      <ToolButton label="Undo" disabled={!s.canUndo} onClick={() => chain().undo().run()}><Undo2 /></ToolButton>
-      <ToolButton label="Redo" disabled={!s.canRedo} onClick={() => chain().redo().run()}><Redo2 /></ToolButton>
+      <ToolButton label={t("undo")} disabled={!s.canUndo} onClick={() => chain().undo().run()}><Undo2 /></ToolButton>
+      <ToolButton label={t("redo")} disabled={!s.canRedo} onClick={() => chain().redo().run()}><Redo2 /></ToolButton>
     </div>
   );
 }
@@ -127,6 +129,8 @@ export function RichTextEditor({
   upload?: { userId: string; folder: string };
   onImageUploaded?: (image: { url: string; path: string }) => void;
 }) {
+  const t = useTranslations("editor");
+  const tu = useTranslations("upload");
   const [html, setHtml] = useState(initialHtml);
   const [json, setJson] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -138,10 +142,10 @@ export function RichTextEditor({
       StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, autolink: true } }),
       Image.configure({ HTMLAttributes: { loading: "lazy" } }),
       TableKit.configure({ table: { resizable: false } }),
-      Placeholder.configure({ placeholder: placeholder ?? "Write something… (Markdown shortcuts work)" }),
+      Placeholder.configure({ placeholder: placeholder ?? t("placeholder") }),
     ],
     content: initialHtml,
-    editorProps: { attributes: { class: "tiptap prose-pos px-4 py-3", "aria-label": "Content", role: "textbox", "aria-multiline": "true" } },
+    editorProps: { attributes: { class: "tiptap prose-pos px-4 py-3", "aria-label": t("content"), role: "textbox", "aria-multiline": "true" } },
     onUpdate: ({ editor: e }) => {
       setHtml(e.getHTML());
       setJson(JSON.stringify(e.getJSON()));
@@ -156,7 +160,7 @@ export function RichTextEditor({
       editor.chain().focus().setImage({ src: result.url, alt: file.name.replace(/\.[^.]+$/, "") }).run();
       onImageUploaded?.(result);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Upload failed");
+      toast.error(uploadErrorMessage(e, tu));
     } finally {
       setUploading(false);
       if (fileInput.current) fileInput.current.value = "";

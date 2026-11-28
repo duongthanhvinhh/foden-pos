@@ -27,7 +27,7 @@ export function AssetUploads({ userId, avatarUrl, cvUrl }: { userId: string; ava
           <UploadButton bucket="documents" userId={userId} accept="application/pdf" label={t("uploadCv")} busyLabel={t("uploading")} onUploaded={({ url }) => setProfileAsset("cv", url)} />
           {cvUrl ? (
             <a href={cvUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-primary-strong underline-offset-4 hover:underline">
-              PDF
+              PDF{/* i18n-ignore: file format */}
             </a>
           ) : null}
         </div>

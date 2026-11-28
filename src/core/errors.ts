@@ -8,16 +8,44 @@ export type ErrorCode =
   | "INFRASTRUCTURE"
   | "EXTERNAL_SERVICE";
 
+/**
+ * What the user is told, as a key in the "errors" message namespace (plus values). The
+ * presentation layer translates it into the visitor's language; `publicMessage` is the English
+ * fallback (logs, API clients, translation unavailable).
+ */
+export interface ErrorText {
+  key: string;
+  values?: Record<string, string | number>;
+}
+
+const defaultKeys: Record<ErrorCode, string> = {
+  VALIDATION: "validation",
+  NOT_FOUND: "notFound",
+  UNAUTHORIZED: "unauthorized",
+  FORBIDDEN: "forbidden",
+  CONFLICT: "conflict",
+  RATE_LIMITED: "rateLimited",
+  INFRASTRUCTURE: "infrastructure",
+  EXTERNAL_SERVICE: "external",
+};
+
 /** Base class for all expected (handled) application errors. */
 export abstract class AppError extends Error {
   abstract readonly code: ErrorCode;
   /** Message that is safe to show to end users. */
   readonly publicMessage: string;
+  private readonly textOverride?: ErrorText;
 
-  constructor(message: string, options?: { cause?: unknown; publicMessage?: string }) {
+  constructor(message: string, options?: { cause?: unknown; publicMessage?: string; text?: ErrorText }) {
     super(message, { cause: options?.cause });
     this.name = new.target.name;
     this.publicMessage = options?.publicMessage ?? message;
+    this.textOverride = options?.text;
+  }
+
+  /** The user-facing message as an i18n key; defaults to a generic message for the error code. */
+  get text(): ErrorText {
+    return this.textOverride ?? { key: defaultKeys[this.code] };
   }
 }
 
@@ -26,8 +54,9 @@ export class ValidationError extends AppError {
   constructor(
     message: string,
     readonly fieldErrors: Record<string, string[]> = {},
+    text?: ErrorText,
   ) {
-    super(message);
+    super(message, { text });
   }
 }
 
@@ -47,8 +76,8 @@ export class UnauthorizedError extends AppError {
 
 export class ForbiddenError extends AppError {
   readonly code = "FORBIDDEN" as const;
-  constructor(message = "Access denied") {
-    super(message, { publicMessage: "You do not have access to this resource." });
+  constructor(message = "Access denied", text?: ErrorText) {
+    super(message, { publicMessage: "You do not have access to this resource.", text });
   }
 }
 
@@ -72,8 +101,8 @@ export class InfrastructureError extends AppError {
 
 export class ExternalServiceError extends AppError {
   readonly code = "EXTERNAL_SERVICE" as const;
-  constructor(service: string, cause?: unknown) {
-    super(`${service} request failed`, { cause, publicMessage: `${service} is temporarily unavailable.` });
+  constructor(service: string, cause?: unknown, text?: ErrorText) {
+    super(`${service} request failed`, { cause, publicMessage: `${service} is temporarily unavailable.`, text: text ?? { key: "external", values: { service } } });
   }
 }
 

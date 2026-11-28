@@ -23,8 +23,8 @@ export default async function SettingsPage() {
           <CardContent className="pt-5">
             <ActionForm action={saveSettings}>
               <FieldGrid>
-                <Field name="timezone" label={t("timezone")} type="select" defaultValue={prefs.timezone} options={zones.map((z) => ({ value: z, label: z }))} />
-                <Field name="locale" label={t("locale")} type="select" defaultValue={prefs.locale} options={[{ value: "en", label: "English" }, { value: "vi", label: "Tiếng Việt" }]} />
+                <Field name="timezone" label={t("timezone")} type="select" defaultValue={prefs.timezone} options={zones.map((z) => ({ value: z, label: z }))} /* i18n-ignore: IANA time zone names */ />
+                <Field name="locale" label={t("locale")} type="select" defaultValue={prefs.locale} options={[{ value: "en", label: "English" }, { value: "vi", label: "Tiếng Việt" }]} /> {/* i18n-ignore: language names are shown in their own language */}
                 <Field name="weeklyStudyGoalMinutes" label={t("weeklyStudyGoal")} type="number" min={0} defaultValue={prefs.weeklyStudyGoalMinutes} />
                 <Field name="monthlyReadingGoal" label={t("monthlyReadingGoal")} type="number" min={0} defaultValue={prefs.monthlyReadingGoal} />
                 <Field name="weeklySportGoalSessions" label={t("weeklySportGoal")} type="number" min={0} defaultValue={prefs.weeklySportGoalSessions} />
@@ -46,7 +46,7 @@ export default async function SettingsPage() {
           <CardHeader><CardTitle>{t("account")}</CardTitle></CardHeader>
           <CardContent className="space-y-2 text-sm text-muted-foreground">
             <p>{t("signedInAs", { email: user.email ?? "" })}</p>
-            <p>Gemini: {aiConfigured ? "configured" : "not configured"}</p>
+            <p>{aiConfigured ? t("geminiConfigured") : t("geminiNotConfigured")}</p>
           </CardContent>
         </Card>
         </div>

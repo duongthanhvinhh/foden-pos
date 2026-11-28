@@ -103,10 +103,10 @@ export default async function HabitsPage() {
       )}
       <Card className="mt-6">
         <CardHeader>
-          <CardTitle>Check-ins (26 weeks)</CardTitle>
+          <CardTitle>{t("checkInsTitle")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <Heatmap data={heat} label="Habit check-ins" unit="check-ins" thresholds={[1, 2, 4, 6]} />
+          <Heatmap data={heat} label={t("checkInsLabel")} unit={t("checkInsUnit")} thresholds={[1, 2, 4, 6]} />
         </CardContent>
       </Card>
     </>

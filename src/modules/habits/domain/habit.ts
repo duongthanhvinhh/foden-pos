@@ -53,7 +53,7 @@ export const habitInputSchema = z
   .transform((v, ctx) => {
     const link = parseHabitLink(v.link);
     if (!link) {
-      ctx.addIssue({ code: "custom", path: ["link"], message: "Invalid link" });
+      ctx.addIssue({ code: "custom", path: ["link"], message: "invalidLink" });
       return z.NEVER;
     }
     const { link: _link, ...rest } = v;

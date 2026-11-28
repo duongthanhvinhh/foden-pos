@@ -25,7 +25,7 @@ export function ContactForm() {
       {/* Honeypot: hidden from humans and assistive tech */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
-          Website
+          Website{/* i18n-ignore: honeypot, hidden from people */}
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>

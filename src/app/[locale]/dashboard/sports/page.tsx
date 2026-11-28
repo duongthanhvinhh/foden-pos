@@ -27,8 +27,8 @@ export default async function SportsPage() {
   const sportForm = (s?: Sport) => (
     <FieldGrid cols={3}>
       <Field name="name" label={c("title")} defaultValue={s?.name} required />
-      <Field name="icon" label="Icon" defaultValue={s?.icon ?? "🏅"} required />
-      <Field name="color" label="Color" type="color" defaultValue={s?.color ?? "#22c55e"} />
+      <Field name="icon" label={t("icon")} defaultValue={s?.icon ?? "🏅"} required />
+      <Field name="color" label={t("color")} type="color" defaultValue={s?.color ?? "#22c55e"} />
     </FieldGrid>
   );
 
@@ -136,7 +136,7 @@ export default async function SportsPage() {
                   <Field name="key" label={t("metricKey")} hint={t("metricKeyHint")} required />
                   <Field name="label" label={t("metricLabel")} required />
                   <Field name="unit" label={t("unit")} />
-                  <Field name="dataType" label={t("dataType")} type="select" options={metricDataTypes.map((d) => ({ value: d, label: d }))} />
+                  <Field name="dataType" label={t("dataType")} type="select" options={metricDataTypes.map((d) => ({ value: d, label: t(`dataType_${d}`) }))} />
                 </FieldGrid>
               </FormDialog>
             </div>

@@ -55,7 +55,7 @@ export class AssistantService {
 
   async chat(request: ChatRequest): Promise<{ conversationId: string; reply: string }> {
     const { model, conversations, messages, tools, clock } = this.deps;
-    if (!this.deps.aiEnabled) throw new ForbiddenError("AI assistant is disabled in settings");
+    if (!this.deps.aiEnabled) throw new ForbiddenError("AI assistant is disabled in settings", { key: "aiDisabled" });
 
     let conversationId = request.conversationId;
     if (conversationId) {

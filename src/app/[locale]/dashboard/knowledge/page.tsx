@@ -61,7 +61,7 @@ export default async function KnowledgePage({ searchParams }: { searchParams: Pr
           </nav>
           <FormDialog title={t("newCategory")} action={saveNoteCategory} trigger={<Button size="sm" variant="outline"><Plus /> {t("newCategory")}</Button>}>
             <Field name="name" label={c("title")} required />
-            <Field name="icon" label="Icon (emoji)" />
+            <Field name="icon" label={t("iconEmoji")} />
           </FormDialog>
           {tags.length ? (
             <div className="flex flex-wrap gap-1.5">

@@ -56,7 +56,10 @@
     "low": "Thấp",
     "medium": "Trung bình",
     "high": "Cao",
-    "saved": "Đã lưu."
+    "saved": "Đã lưu.",
+    "private": "riêng tư",
+    "thisYear": "Năm nay",
+    "errorRef": "Mã lỗi: {ref}"
   },
   "nav": {
     "home": "Trang chủ",
@@ -81,7 +84,11 @@
     "settings": "Cài đặt",
     "signOut": "Đăng xuất",
     "viewSite": "Xem trang công khai",
-    "menu": "Menu"
+    "menu": "Menu",
+    "primaryNav": "Điều hướng chính",
+    "footerNav": "Chân trang",
+    "dashboardNav": "Bảng điều khiển",
+    "siteName": "Hệ điều hành cá nhân"
   },
   "home": {
     "greeting": "Xin chào, tôi là",
@@ -134,7 +141,8 @@
     "inboxEmpty": "Chưa có tin nhắn.",
     "markRead": "Đánh dấu đã đọc",
     "anonymous": "Ẩn danh",
-    "noSubject": "(Không có chủ đề)"
+    "noSubject": "(Không có chủ đề)",
+    "new": "mới"
   },
   "blog": {
     "title": "Blog",
@@ -225,7 +233,13 @@
     "averageProgress": "Tiến độ trung bình",
     "total": "Tổng số mục tiêu",
     "value": "Tiến độ mới (%)",
-    "history": "Lịch sử tiến độ"
+    "history": "Lịch sử tiến độ",
+    "category_career": "Sự nghiệp",
+    "category_learning": "Học tập",
+    "category_health": "Sức khỏe",
+    "category_finance": "Tài chính",
+    "category_personal": "Cá nhân",
+    "category_relationships": "Các mối quan hệ"
   },
   "calendar": {
     "title": "Lịch",
@@ -281,7 +295,14 @@
     "planned": "Dự kiến",
     "inProgress": "Đang học",
     "completed": "Đã hoàn thành",
-    "noTracks": "Chưa có lộ trình học."
+    "noTracks": "Chưa có lộ trình học.",
+    "kind_ielts": "IELTS",
+    "kind_chinese": "Tiếng Trung",
+    "kind_masters": "Thạc sĩ",
+    "kind_custom": "Khác",
+    "progressHint": "Dùng khi chưa nhập điểm",
+    "activityPlaceholder": "Nghe, từ vựng HSK, luận văn…",
+    "weekGoalHint": "{percent}% của {goal}"
   },
   "habits": {
     "title": "Thói quen",
@@ -308,7 +329,10 @@
     "linkHint": "Ghi một buổi học/buổi tập tương ứng sẽ tự đánh dấu thói quen cho ngày đó. Vẫn có thể tick tay như bình thường.",
     "linkedTo": "Tự đánh dấu khi có: {source}",
     "autoFrom": "Tự động từ {source} · {minutes} phút",
-    "autoUndoHint": "Xóa buổi học/buổi tập đó nếu muốn bỏ đánh dấu"
+    "autoUndoHint": "Xóa buổi học/buổi tập đó nếu muốn bỏ đánh dấu",
+    "checkInsTitle": "Lượt hoàn thành (26 tuần)",
+    "checkInsLabel": "Lượt hoàn thành thói quen",
+    "checkInsUnit": "lượt"
   },
   "knowledge": {
     "title": "Kho tri thức",
@@ -320,7 +344,8 @@
     "empty": "Không có ghi chú phù hợp.",
     "newCategory": "Danh mục mới",
     "content": "Nội dung",
-    "updated": "Cập nhật {date}"
+    "updated": "Cập nhật {date}",
+    "iconEmoji": "Biểu tượng (emoji)"
   },
   "reading": {
     "title": "Đọc sách",
@@ -369,7 +394,12 @@
     "trend": "Hoạt động theo tuần (phút)",
     "recent": "Buổi tập gần đây",
     "pace": "Pace {pace}/km",
-    "empty": "Chưa có buổi tập nào."
+    "empty": "Chưa có buổi tập nào.",
+    "icon": "Biểu tượng",
+    "color": "Màu",
+    "dataType_number": "Số",
+    "dataType_text": "Chữ",
+    "dataType_boolean": "Có / không"
   },
   "ai": {
     "title": "Trợ lý AI",
@@ -418,7 +448,9 @@
     "noInsight": "Chưa có phân tích cho giai đoạn này.",
     "posts": "Bài blog",
     "published": "Đã xuất bản",
-    "views": "Lượt xem"
+    "views": "Lượt xem",
+    "pagesCount": "{count} trang",
+    "draftsCount": "{count} bản nháp"
   },
   "settings": {
     "title": "Cài đặt",
@@ -430,7 +462,9 @@
     "weeklySportGoal": "Mục tiêu tập mỗi tuần (buổi)",
     "aiEnabled": "Bật trợ lý AI",
     "account": "Tài khoản",
-    "signedInAs": "Đang đăng nhập: {email}"
+    "signedInAs": "Đang đăng nhập: {email}",
+    "geminiConfigured": "Gemini AI: đã cấu hình",
+    "geminiNotConfigured": "Gemini AI: chưa cấu hình"
   },
   "profile": {
     "title": "Hồ sơ",
@@ -495,7 +529,37 @@
     "focusSyncedGoal": "Đồng bộ Mục tiêu",
     "focusSyncedTrack": "Đồng bộ Học tập",
     "sampleHint": "Trang công khai đang hiện dữ liệu mẫu cho mục này. Chép dữ liệu mẫu vào đây để sửa từng mục, thay vì nhập lại từ đầu.",
-    "useSample": "Dùng dữ liệu mẫu làm điểm bắt đầu"
+    "useSample": "Dùng dữ liệu mẫu làm điểm bắt đầu",
+    "institution": "Trường",
+    "degree": "Bằng cấp",
+    "field": "Chuyên ngành",
+    "startYear": "Năm bắt đầu",
+    "endYear": "Năm kết thúc",
+    "eduCompleted": "Đã tốt nghiệp",
+    "eduInProgress": "Đang học",
+    "languageName": "Ngôn ngữ",
+    "level": "Trình độ",
+    "certificate": "Chứng chỉ",
+    "score": "Điểm",
+    "target": "Mục tiêu",
+    "certificateName": "Tên chứng chỉ",
+    "issuer": "Đơn vị cấp",
+    "issuedAt": "Ngày cấp",
+    "url": "Đường dẫn",
+    "platform": "Nền tảng",
+    "linkLabel": "Nhãn hiển thị",
+    "urlOrEmail": "Đường dẫn hoặc email",
+    "year": "Năm",
+    "iconEmoji": "Biểu tượng (emoji)",
+    "progressOptional": "Tiến độ (không bắt buộc)",
+    "platform_github": "GitHub",
+    "platform_linkedin": "LinkedIn",
+    "platform_facebook": "Facebook",
+    "platform_email": "Email",
+    "platform_x": "X",
+    "platform_youtube": "YouTube",
+    "platform_website": "Trang web",
+    "platform_other": "Khác"
   },
   "translation": {
     "writtenIn": "Viết bằng",
@@ -517,5 +581,75 @@
     "translateAllDone": "Đã dịch {count} trường.",
     "translateAllNothing": "Mọi thứ đã được dịch.",
     "translateAllFailed": "Một số bản dịch bị lỗi. Thử lại sau một phút (giới hạn gói miễn phí)."
+  },
+  "editor": {
+    "toolbar": "Định dạng",
+    "bold": "In đậm (Ctrl+B)",
+    "italic": "In nghiêng (Ctrl+I)",
+    "strike": "Gạch ngang",
+    "inlineCode": "Mã trong dòng",
+    "heading2": "Tiêu đề 2 (##)",
+    "heading3": "Tiêu đề 3 (###)",
+    "bulletList": "Danh sách dấu đầu dòng (-)",
+    "orderedList": "Danh sách đánh số (1.)",
+    "quote": "Trích dẫn (>)",
+    "codeBlock": "Khối mã (```)",
+    "divider": "Đường kẻ (---)",
+    "link": "Liên kết",
+    "linkPrompt": "Đường dẫn liên kết (để trống để gỡ)",
+    "table": "Chèn bảng",
+    "image": "Tải ảnh lên",
+    "undo": "Hoàn tác",
+    "redo": "Làm lại",
+    "placeholder": "Viết gì đó… (dùng được phím tắt Markdown)",
+    "content": "Nội dung"
+  },
+  "upload": {
+    "type": "Không hỗ trợ loại tệp này.",
+    "size": "Tệp lớn hơn {mb} MB.",
+    "failed": "Tải lên thất bại. Vui lòng thử lại."
+  },
+  "errors": {
+    "validation": "Vui lòng kiểm tra các ô được đánh dấu.",
+    "notFound": "Mục này không còn tồn tại. Hãy tải lại trang rồi thử lại.",
+    "unauthorized": "Vui lòng đăng nhập để tiếp tục.",
+    "forbidden": "Bạn không có quyền truy cập.",
+    "conflict": "Dữ liệu bị trùng với dữ liệu đã có.",
+    "rateLimited": "Quá nhiều yêu cầu. Vui lòng đợi một chút rồi thử lại.",
+    "infrastructure": "Đã có lỗi khi lưu dữ liệu.",
+    "external": "{service} tạm thời không khả dụng. Vui lòng thử lại.",
+    "unexpected": "Đã xảy ra lỗi ngoài dự kiến (mã lỗi {ref}). Vui lòng thử lại.",
+    "aiNotConfigured": "Chưa cấu hình AI (thiếu GEMINI_API_KEY).",
+    "aiDisabled": "Trợ lý AI đang tắt trong Cài đặt.",
+    "futureCheckIn": "Không thể đánh dấu hoàn thành cho ngày trong tương lai.",
+    "invalidMetrics": "Một số chỉ số không hợp lệ.",
+    "storageFolder": "Tệp nằm ngoài thư mục lưu trữ của bạn.",
+    "sectionNotEmpty": "Mục này đã có dữ liệu.",
+    "slugTaken": "Đường dẫn \"{slug}\" đã được bài viết khác sử dụng.",
+    "duplicate": "Mục này đã tồn tại."
+  },
+  "validation": {
+    "required": "Bắt buộc",
+    "invalid": "Giá trị không hợp lệ",
+    "minChars": "Ít nhất {min} ký tự",
+    "maxChars": "Tối đa {max} ký tự",
+    "minValue": "Tối thiểu là {min}",
+    "maxValue": "Tối đa là {max}",
+    "minItems": "Chọn ít nhất {min}",
+    "maxItems": "Chọn tối đa {max}",
+    "invalidEmail": "Nhập địa chỉ email hợp lệ",
+    "invalidUrl": "Nhập đường dẫn hợp lệ",
+    "invalidOption": "Chọn một trong các lựa chọn",
+    "invalidDateTime": "Nhập ngày giờ hợp lệ",
+    "invalidNumber": "Nhập số hợp lệ",
+    "nonNegative": "Phải là số từ 0 trở lên",
+    "endAfterStart": "Thời gian kết thúc phải sau thời gian bắt đầu",
+    "targetAfterStart": "Ngày mục tiêu phải sau ngày bắt đầu",
+    "invalidLink": "Chọn mục để liên kết",
+    "httpUrl": "Phải bắt đầu bằng http:// hoặc https://",
+    "progressRequired": "Bắt buộc với mục tiêu có đích",
+    "nowRequired": "Mô tả việc bạn đang làm hiện tại",
+    "pageExceedsTotal": "Trang hiện tại lớn hơn tổng số trang",
+    "unknownTimezone": "Múi giờ không hợp lệ"
   }
 }

@@ -15,6 +15,6 @@ export async function POST(request: NextRequest) {
     const assistant = await container.assistant();
     return NextResponse.json(await assistant.chat(body));
   } catch (error) {
-    return errorResponse(error, "api/ai/chat");
+    return errorResponse(error, "api/ai/chat", request);
   }
 }

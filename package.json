@@ -20,6 +20,7 @@
     "db:types": "supabase gen types typescript --linked > src/infrastructure/supabase/database.types.ts",
     "i18n:translate": "node scripts/i18n-translate.mjs",
     "i18n:check": "node scripts/i18n-translate.mjs --check",
+    "i18n:hardcoded": "node scripts/check-i18n.mjs",
     "prebuild": "node -e \"require('fs').rmSync('.next/cache/fetch-cache',{recursive:true,force:true})\""
   },
   "dependencies": {

@@ -86,7 +86,7 @@ export function parseMetrics(definitions: readonly SportMetric[], raw: Record<st
     if (def.dataType === "number") {
       const n = Number(value);
       if (!Number.isFinite(n) || n < 0) {
-        errors[`metric.${def.key}`] = [`${def.label} must be a non-negative number`];
+        errors[`metric.${def.key}`] = ["nonNegative"];
         continue;
       }
       out[def.key] = n;
@@ -95,7 +95,7 @@ export function parseMetrics(definitions: readonly SportMetric[], raw: Record<st
       if (s) out[def.key] = s;
     }
   }
-  if (Object.keys(errors).length) throw new ValidationError("Invalid metric values", errors);
+  if (Object.keys(errors).length) throw new ValidationError("Invalid metric values", errors, { key: "invalidMetrics" });
   return out;
 }
 

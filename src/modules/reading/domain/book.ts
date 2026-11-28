@@ -36,7 +36,7 @@ export const bookInputSchema = z
   })
   .refine((b) => b.totalPages === null || b.currentPage <= b.totalPages, {
     path: ["currentPage"],
-    message: "Current page exceeds total pages",
+    message: "pageExceedsTotal",
   });
 export type BookInput = z.infer<typeof bookInputSchema>;
 

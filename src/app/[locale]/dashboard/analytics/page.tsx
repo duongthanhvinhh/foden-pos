@@ -103,9 +103,9 @@ export default async function AnalyticsPage() {
           </CardContent>
         </Card>
         <div className="grid grid-cols-2 gap-4">
-          <StatCard label={`${t("readingStats")} · ${c("thisMonth")}`} value={`${snap.reading.completedThisMonth}/${prefs.monthlyReadingGoal}`} hint={`${snap.reading.pagesRead} pages`} />
-          <StatCard label={`${t("readingStats")} · year`} value={snap.reading.completedThisYear} />
-          <StatCard label={`${t("blogStats")} · ${t("published")}`} value={bs.published} hint={`${bs.drafts} drafts`} />
+          <StatCard label={`${t("readingStats")} · ${c("thisMonth")}`} value={`${snap.reading.completedThisMonth}/${prefs.monthlyReadingGoal}`} hint={t("pagesCount", { count: snap.reading.pagesRead })} />
+          <StatCard label={`${t("readingStats")} · ${c("thisYear")}`} value={snap.reading.completedThisYear} />
+          <StatCard label={`${t("blogStats")} · ${t("published")}`} value={bs.published} hint={t("draftsCount", { count: bs.drafts })} />
           <StatCard label={`${t("blogStats")} · ${t("views")}`} value={bs.views} />
         </div>
       </div>

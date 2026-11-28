@@ -1,5 +1,5 @@
 import { BookCheck, BookOpen, FileText, NotebookPen, Pencil, Plus, Star, Trash2 } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { ConfirmButton } from "@/components/shared/action-button";
 import { Field, FieldGrid } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
@@ -15,6 +15,7 @@ import { deleteBook, deleteBookNote, saveBook, saveBookNote } from "@/modules/re
 
 export default async function ReadingPage() {
   const t = await getTranslations("reading");
+  const format = await getFormatter();
   const c = await getTranslations("common");
   const { reading, prefs } = await getAppContainer();
   const { books, stats } = await reading.overview(prefs.monthlyReadingGoal);
@@ -40,7 +41,7 @@ export default async function ReadingPage() {
         <StatCard label={t("monthlyGoal")} value={`${stats.completedThisMonth}/${stats.monthlyGoal}`} hint={t("booksThisMonth", { done: stats.completedThisMonth, goal: stats.monthlyGoal })} icon={BookCheck} />
         <StatCard label={t("reading")} value={stats.reading} icon={BookOpen} />
         <StatCard label={t("thisYear")} value={stats.completedThisYear} hint={stats.averageRating ? `★ ${stats.averageRating}` : undefined} icon={Star} />
-        <StatCard label={t("pagesRead")} value={stats.pagesRead.toLocaleString()} icon={FileText} />
+        <StatCard label={t("pagesRead")} value={format.number(stats.pagesRead)} icon={FileText} />
       </div>
       <Progress value={stats.monthlyGoalProgress} className="mb-6" label={t("monthlyGoal")} />
       <PersistentTabs storageKey="reading" defaultValue="reading">

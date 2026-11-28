@@ -4,8 +4,9 @@ import { z } from "zod";
 import type { ActionState } from "@/core/action-state";
 import { isAppError, ValidationError } from "@/core/errors";
 import { routeFilePath } from "@/core/routes";
-import { formDataToObject, zodFieldErrors } from "@/core/validation";
+import { formDataToObject } from "@/core/validation";
 import { correlationId, createLogger } from "@/infrastructure/logger";
+import { getErrorLocalizer } from "./localize-errors";
 
 const log = createLogger("action");
 
@@ -17,17 +18,25 @@ export function revalidateApp(paths: readonly string[]): void {
   for (const path of paths) revalidatePath(routeFilePath(path), "page");
 }
 
-export function toErrorState(error: unknown, name: string): ActionState<never> {
+/** Maps any thrown error to an ActionState with a message in the visitor's language. */
+export async function toErrorState(error: unknown, name: string): Promise<ActionState<never>> {
+  const l = await getErrorLocalizer();
   if (error instanceof ValidationError) {
-    return { status: "error", message: error.publicMessage, fieldErrors: error.fieldErrors };
+    return { status: "error", message: l.appError(error), fieldErrors: l.fieldErrors(error.fieldErrors) };
   }
   if (isAppError(error)) {
     log.warn("handled action error", { action: name, code: error.code, message: error.message });
-    return { status: "error", message: error.publicMessage };
+    return { status: "error", message: l.appError(error) };
   }
   const id = correlationId();
   log.error("unhandled action error", { action: name, correlationId: id, error });
-  return { status: "error", message: `Unexpected error (ref ${id}). Please try again.` };
+  return { status: "error", message: l.unexpected(id) };
+}
+
+/** Field-level validation failure from a zod schema, localized. */
+export async function validationErrorState(error: z.ZodError): Promise<ActionState<never>> {
+  const l = await getErrorLocalizer();
+  return { status: "error", message: l.validationSummary(), fieldErrors: l.zodFieldErrors(error) };
 }
 
 interface ActionOptions<TInput, TResult> {
@@ -49,14 +58,12 @@ export function createFormAction<TSchema extends z.ZodTypeAny, TResult>(
   return async (_prev: ActionState<TResult>, formData: FormData): Promise<ActionState<TResult>> => {
     const raw = formDataToObject(formData);
     const parsed = schema.safeParse(raw);
-    if (!parsed.success) {
-      return { status: "error", message: "Please check the highlighted fields.", fieldErrors: zodFieldErrors(parsed.error) };
-    }
+    if (!parsed.success) return validationErrorState(parsed.error);
     try {
       const result = await handler(parsed.data, raw);
       const paths = typeof options.revalidate === "function" ? options.revalidate(parsed.data, result) : options.revalidate;
       if (paths) revalidateApp(paths);
-      return { status: "success", message: options.successMessage ?? "Saved.", data: result };
+      return { status: "success", message: options.successMessage ?? (await getErrorLocalizer()).saved(), data: result };
     } catch (error) {
       return toErrorState(error, options.name);
     }

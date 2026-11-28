@@ -69,17 +69,17 @@ export default async function ProfilePage() {
       primary: "institution",
       secondary: ["degree", "field", "startYear", "endYear"],
       fields: [
-        { name: "institution", label: "Institution", required: true, full: true },
-        { name: "degree", label: "Degree", required: true },
-        { name: "field", label: "Field" },
-        { name: "startYear", label: "Start year", type: "number" },
-        { name: "endYear", label: "End year", type: "number" },
-        { name: "status", label: c("status"), type: "select", options: [{ value: "completed", label: "Completed" }, { value: "in_progress", label: "In progress" }] },
+        { name: "institution", label: t("institution"), required: true, full: true },
+        { name: "degree", label: t("degree"), required: true },
+        { name: "field", label: t("field") },
+        { name: "startYear", label: t("startYear"), type: "number" },
+        { name: "endYear", label: t("endYear"), type: "number" },
+        { name: "status", label: c("status"), type: "select", options: [{ value: "completed", label: t("eduCompleted") }, { value: "in_progress", label: t("eduInProgress") }] },
         { name: "description", label: c("description"), type: "textarea" },
         ...visibility,
       ],
       translation: {
-        fields: [{ name: "degree", label: "Degree" }, { name: "field", label: "Field" }, { name: "description", label: c("description"), type: "textarea" }] as TranslatedFieldConfig[],
+        fields: [{ name: "degree", label: t("degree") }, { name: "field", label: t("field") }, { name: "description", label: c("description"), type: "textarea" }] as TranslatedFieldConfig[],
         views: educationViews,
       },
     },
@@ -87,11 +87,11 @@ export default async function ProfilePage() {
       primary: "name",
       secondary: ["level", "certificate", "score", "target"],
       fields: [
-        { name: "name", label: "Language", required: true },
-        { name: "level", label: "Level" },
-        { name: "certificate", label: "Certificate" },
-        { name: "score", label: "Score" },
-        { name: "target", label: "Target" },
+        { name: "name", label: t("languageName"), required: true },
+        { name: "level", label: t("level") },
+        { name: "certificate", label: t("certificate") },
+        { name: "score", label: t("score") },
+        { name: "target", label: t("target") },
         ...visibility,
       ],
     },
@@ -99,10 +99,10 @@ export default async function ProfilePage() {
       primary: "name",
       secondary: ["issuer", "issuedAt"],
       fields: [
-        { name: "name", label: "Name", required: true, full: true },
-        { name: "issuer", label: "Issuer" },
-        { name: "issuedAt", label: "Issued", type: "date" },
-        { name: "url", label: "URL", type: "url", full: true },
+        { name: "name", label: t("certificateName"), required: true, full: true },
+        { name: "issuer", label: t("issuer") },
+        { name: "issuedAt", label: t("issuedAt"), type: "date" },
+        { name: "url", label: t("url"), type: "url", full: true },
         ...visibility,
       ],
     },
@@ -113,26 +113,27 @@ export default async function ProfilePage() {
       translation: { fields: titleDescription, views: achievementViews },
     },
     socialLinks: {
-      primary: "platform",
+      primary: "platformLabel",
       secondary: ["url"],
+      items: collections.socialLinks.map((l) => ({ ...l, platformLabel: l.label || t(`platform_${l.platform}`) })),
       fields: [
-        { name: "platform", label: "Platform", type: "select", options: socialPlatforms.map((p) => ({ value: p, label: p })) },
-        { name: "label", label: "Label" },
-        { name: "url", label: "URL / email", required: true, full: true },
+        { name: "platform", label: t("platform"), type: "select", options: socialPlatforms.map((p) => ({ value: p, label: t(`platform_${p}`) })) },
+        { name: "label", label: t("linkLabel") },
+        { name: "url", label: t("urlOrEmail"), required: true, full: true },
         ...visibility,
       ],
     },
     timelineEvents: {
       primary: "title",
       secondary: ["year"],
-      fields: [{ name: "year", label: "Year", type: "number", required: true }, { name: "icon", label: "Icon (emoji)" }, ...textFields, ...visibility],
+      fields: [{ name: "year", label: t("year"), type: "number", required: true }, { name: "icon", label: t("iconEmoji") }, ...textFields, ...visibility],
       sample: true,
       translation: { fields: titleDescription, views: timelineViews },
     },
     interestAreas: {
       primary: "title",
       secondary: ["icon"],
-      fields: [{ name: "icon", label: "Icon (emoji)", required: true }, { name: "progress", label: `${c("progress")} (optional)`, type: "number" }, ...textFields, ...visibility],
+      fields: [{ name: "icon", label: t("iconEmoji"), required: true }, { name: "progress", label: t("progressOptional"), type: "number" }, ...textFields, ...visibility],
       sample: true,
       translation: { fields: titleDescription, views: interestViews },
     },
@@ -286,7 +287,7 @@ export default async function ProfilePage() {
                 <div key={m.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-start">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">
-                      {m.subject ?? tc("noSubject")} {!m.isRead ? <Badge className="ml-1">new</Badge> : null}
+                      {m.subject ?? tc("noSubject")} {!m.isRead ? <Badge className="ml-1">{tc("new")}</Badge> : null}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {format.dateTime(new Date(m.createdAt), { dateStyle: "medium", timeStyle: "short" })}

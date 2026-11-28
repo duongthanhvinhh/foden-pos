@@ -28,7 +28,7 @@ export class BlogService {
     const existing = id ? await this.get(id) : null;
     const write = preparePost(input, this.sanitize(input.contentHtml), existing, this.clock.now());
     const clash = await this.posts.findBySlug(write.slug);
-    if (clash && clash.id !== id) throw new ConflictError(`Slug "${write.slug}" is already used`, { publicMessage: `The slug "${write.slug}" is already used by another post.` });
+    if (clash && clash.id !== id) throw new ConflictError(`Slug "${write.slug}" is already used`, { publicMessage: `The slug "${write.slug}" is already used by another post.`, text: { key: "slugTaken", values: { slug: write.slug } } });
     return id ? this.posts.update(id, write) : this.posts.create(write);
   }
 

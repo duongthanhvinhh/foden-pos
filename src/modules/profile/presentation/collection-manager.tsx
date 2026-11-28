@@ -106,7 +106,7 @@ export function CollectionManager({
                   </p>
                 ) : null}
               </div>
-              {item.isPublic === false ? <Badge variant="secondary">private</Badge> : null}
+              {item.isPublic === false ? <Badge variant="secondary">{t("private")}</Badge> : null}
               <FormDialog
                 title={`${t("edit")} · ${title}`}
                 action={saveCollectionItem}

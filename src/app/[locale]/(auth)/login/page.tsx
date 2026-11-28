@@ -19,7 +19,7 @@ export default async function LoginPage({ params, searchParams }: { params: Prom
     <main id="main" className="grid min-h-dvh place-items-center bg-secondary px-4">
       <Card className="w-full max-w-sm p-6">
         <Link href="/" className="mb-6 grid size-9 place-items-center rounded-lg bg-primary-strong text-sm font-bold text-primary-foreground">
-          OS
+          OS{/* i18n-ignore: brand */}
         </Link>
         <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="mt-1 mb-6 text-sm text-muted-foreground">{t("subtitle")}</p>

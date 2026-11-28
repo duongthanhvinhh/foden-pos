@@ -38,7 +38,7 @@ export const goalInputSchema = z
   })
   .refine((g) => !g.targetDate || g.targetDate >= g.startDate, {
     path: ["targetDate"],
-    message: "Target date must be after the start date",
+    message: "targetAfterStart",
   });
 export type GoalInput = z.infer<typeof goalInputSchema>;
 

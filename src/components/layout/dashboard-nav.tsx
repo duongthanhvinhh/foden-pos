@@ -44,7 +44,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   return (
-    <nav aria-label="Dashboard" className="flex flex-col gap-0.5">
+    <nav aria-label={t("dashboardNav")} className="flex flex-col gap-0.5">
       {navItems.map(({ href, key, icon: Icon }) => {
         const active = href === "/dashboard" ? pathname === href : pathname.startsWith(href);
         return (
@@ -70,8 +70,8 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 function Brand() {
   return (
     <Link href="/" className="flex items-center gap-2 px-2.5 font-semibold tracking-tight">
-      <span className="grid size-7 place-items-center rounded-lg bg-primary-strong text-xs font-bold text-primary-foreground">OS</span>
-      <span>POS</span>
+      <span className="grid size-7 place-items-center rounded-lg bg-primary-strong text-xs font-bold text-primary-foreground">OS</span> {/* i18n-ignore: brand */}
+      <span>POS</span> {/* i18n-ignore: brand */}
     </Link>
   );
 }

@@ -56,7 +56,10 @@
     "low": "Low",
     "medium": "Medium",
     "high": "High",
-    "saved": "Saved."
+    "saved": "Saved.",
+    "private": "private",
+    "thisYear": "This year",
+    "errorRef": "Error code: {ref}"
   },
   "nav": {
     "home": "Home",
@@ -81,7 +84,11 @@
     "settings": "Settings",
     "signOut": "Sign out",
     "viewSite": "View public site",
-    "menu": "Menu"
+    "menu": "Menu",
+    "primaryNav": "Main",
+    "footerNav": "Footer",
+    "dashboardNav": "Dashboard",
+    "siteName": "Personal Operating System"
   },
   "home": {
     "greeting": "Hi, I'm",
@@ -134,7 +141,8 @@
     "inboxEmpty": "No messages yet.",
     "markRead": "Mark read",
     "anonymous": "Anonymous",
-    "noSubject": "(No subject)"
+    "noSubject": "(No subject)",
+    "new": "new"
   },
   "blog": {
     "title": "Blog",
@@ -225,7 +233,13 @@
     "averageProgress": "Average progress",
     "total": "Total goals",
     "value": "New progress (%)",
-    "history": "Progress history"
+    "history": "Progress history",
+    "category_career": "Career",
+    "category_learning": "Learning",
+    "category_health": "Health",
+    "category_finance": "Finance",
+    "category_personal": "Personal",
+    "category_relationships": "Relationships"
   },
   "calendar": {
     "title": "Calendar",
@@ -281,7 +295,14 @@
     "planned": "Planned",
     "inProgress": "In progress",
     "completed": "Completed",
-    "noTracks": "No learning tracks yet."
+    "noTracks": "No learning tracks yet.",
+    "kind_ielts": "IELTS",
+    "kind_chinese": "Chinese",
+    "kind_masters": "Master's degree",
+    "kind_custom": "Other",
+    "progressHint": "Used when scores are not set",
+    "activityPlaceholder": "Listening, HSK vocabulary, thesis…",
+    "weekGoalHint": "{percent}% of {goal}"
   },
   "habits": {
     "title": "Habits",
@@ -308,7 +329,10 @@
     "linkHint": "Logging a matching study or sport session checks the habit off for that day. Manual check-ins still work.",
     "linkedTo": "Checked off by: {source}",
     "autoFrom": "Automatically from {source} · {minutes} min",
-    "autoUndoHint": "Delete that session to undo it"
+    "autoUndoHint": "Delete that session to undo it",
+    "checkInsTitle": "Check-ins (26 weeks)",
+    "checkInsLabel": "Habit check-ins",
+    "checkInsUnit": "check-ins"
   },
   "knowledge": {
     "title": "Knowledge Base",
@@ -320,7 +344,8 @@
     "empty": "No notes match.",
     "newCategory": "New category",
     "content": "Content",
-    "updated": "Updated {date}"
+    "updated": "Updated {date}",
+    "iconEmoji": "Icon (emoji)"
   },
   "reading": {
     "title": "Reading",
@@ -369,7 +394,12 @@
     "trend": "Weekly activity (minutes)",
     "recent": "Recent sessions",
     "pace": "Pace {pace}/km",
-    "empty": "No sessions logged yet."
+    "empty": "No sessions logged yet.",
+    "icon": "Icon",
+    "color": "Color",
+    "dataType_number": "Number",
+    "dataType_text": "Text",
+    "dataType_boolean": "Yes / no"
   },
   "ai": {
     "title": "AI Assistant",
@@ -418,7 +448,9 @@
     "noInsight": "No insight generated for this period yet.",
     "posts": "Posts",
     "published": "Published",
-    "views": "Views"
+    "views": "Views",
+    "pagesCount": "{count, plural, one {# page} other {# pages}}",
+    "draftsCount": "{count, plural, one {# draft} other {# drafts}}"
   },
   "settings": {
     "title": "Settings",
@@ -430,7 +462,9 @@
     "weeklySportGoal": "Weekly sport goal (sessions)",
     "aiEnabled": "Enable AI assistant",
     "account": "Account",
-    "signedInAs": "Signed in as {email}"
+    "signedInAs": "Signed in as {email}",
+    "geminiConfigured": "Gemini AI: configured",
+    "geminiNotConfigured": "Gemini AI: not configured"
   },
   "profile": {
     "title": "Profile",
@@ -495,7 +529,37 @@
     "focusSyncedGoal": "Synced from goal",
     "focusSyncedTrack": "Synced from study track",
     "sampleHint": "The public site shows sample items for this section. Copy them here to edit each one instead of starting from scratch.",
-    "useSample": "Use the sample items as a starting point"
+    "useSample": "Use the sample items as a starting point",
+    "institution": "Institution",
+    "degree": "Degree",
+    "field": "Field of study",
+    "startYear": "Start year",
+    "endYear": "End year",
+    "eduCompleted": "Completed",
+    "eduInProgress": "In progress",
+    "languageName": "Language",
+    "level": "Level",
+    "certificate": "Certificate",
+    "score": "Score",
+    "target": "Target",
+    "certificateName": "Name",
+    "issuer": "Issuer",
+    "issuedAt": "Issued on",
+    "url": "URL",
+    "platform": "Platform",
+    "linkLabel": "Label",
+    "urlOrEmail": "URL or email",
+    "year": "Year",
+    "iconEmoji": "Icon (emoji)",
+    "progressOptional": "Progress (optional)",
+    "platform_github": "GitHub",
+    "platform_linkedin": "LinkedIn",
+    "platform_facebook": "Facebook",
+    "platform_email": "Email",
+    "platform_x": "X",
+    "platform_youtube": "YouTube",
+    "platform_website": "Website",
+    "platform_other": "Other"
   },
   "translation": {
     "writtenIn": "Written in",
@@ -517,5 +581,75 @@
     "translateAllDone": "Translated {count} fields.",
     "translateAllNothing": "Everything is already translated.",
     "translateAllFailed": "Some translations failed. Try again in a minute (free-tier limit)."
+  },
+  "editor": {
+    "toolbar": "Formatting",
+    "bold": "Bold (Ctrl+B)",
+    "italic": "Italic (Ctrl+I)",
+    "strike": "Strikethrough",
+    "inlineCode": "Inline code",
+    "heading2": "Heading 2 (##)",
+    "heading3": "Heading 3 (###)",
+    "bulletList": "Bulleted list (-)",
+    "orderedList": "Numbered list (1.)",
+    "quote": "Quote (>)",
+    "codeBlock": "Code block (```)",
+    "divider": "Divider (---)",
+    "link": "Link",
+    "linkPrompt": "Link URL (leave empty to remove)",
+    "table": "Insert table",
+    "image": "Upload image",
+    "undo": "Undo",
+    "redo": "Redo",
+    "placeholder": "Write something… (Markdown shortcuts work)",
+    "content": "Content"
+  },
+  "upload": {
+    "type": "This file type is not supported.",
+    "size": "The file is larger than {mb} MB.",
+    "failed": "Upload failed. Please try again."
+  },
+  "errors": {
+    "validation": "Please check the highlighted fields.",
+    "notFound": "This item no longer exists. Reload the page and try again.",
+    "unauthorized": "Please sign in to continue.",
+    "forbidden": "You do not have access to this.",
+    "conflict": "This conflicts with existing data.",
+    "rateLimited": "Too many requests. Please wait a moment and try again.",
+    "infrastructure": "Something went wrong while saving your data.",
+    "external": "{service} is temporarily unavailable. Please try again.",
+    "unexpected": "Something unexpected went wrong (error code {ref}). Please try again.",
+    "aiNotConfigured": "AI is not configured (GEMINI_API_KEY is missing).",
+    "aiDisabled": "The AI assistant is turned off in Settings.",
+    "futureCheckIn": "You cannot check in for a future date.",
+    "invalidMetrics": "Some metric values are invalid.",
+    "storageFolder": "The file is outside your storage folder.",
+    "sectionNotEmpty": "This section already has items.",
+    "slugTaken": "The slug \"{slug}\" is already used by another post.",
+    "duplicate": "This item already exists."
+  },
+  "validation": {
+    "required": "Required",
+    "invalid": "Invalid value",
+    "minChars": "At least {min} characters",
+    "maxChars": "At most {max} characters",
+    "minValue": "Must be at least {min}",
+    "maxValue": "Must be at most {max}",
+    "minItems": "Choose at least {min}",
+    "maxItems": "Choose at most {max}",
+    "invalidEmail": "Enter a valid email address",
+    "invalidUrl": "Enter a valid URL",
+    "invalidOption": "Choose one of the options",
+    "invalidDateTime": "Enter a valid date and time",
+    "invalidNumber": "Enter a valid number",
+    "nonNegative": "Must be a number of 0 or more",
+    "endAfterStart": "End must be after start",
+    "targetAfterStart": "Target date must be after the start date",
+    "invalidLink": "Choose what to link to",
+    "httpUrl": "Must start with http:// or https://",
+    "progressRequired": "Required for a goal with a target",
+    "nowRequired": "Describe what you are doing now",
+    "pageExceedsTotal": "Current page is more than the total pages",
+    "unknownTimezone": "Unknown time zone"
   }
 }
