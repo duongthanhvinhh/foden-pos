@@ -14,14 +14,22 @@ import { Progress } from "@/components/ui/progress";
 import { formatMinutes, percent } from "@/core/utils";
 import { getAppContainer } from "@/infrastructure/container";
 import { subjectStatuses, trackKinds, type LearningSubject, type LearningTrack } from "@/modules/learning/domain/learning";
+import { translatableFields } from "@/modules/translation/domain/translation";
+import { TranslationFields } from "@/modules/translation/presentation/translation-fields";
 import { deleteStudyLog, deleteSubject, deleteTrack, logStudy, saveSubject, saveTrack } from "@/modules/learning/presentation/actions";
 
 export default async function LearningPage() {
   const t = await getTranslations("learning");
   const c = await getTranslations("common");
   const format = await getFormatter();
-  const { learning, prefs } = await getAppContainer();
+  const { learning, prefs, translations } = await getAppContainer();
   const dash = await learning.dashboard();
+  const levelViews = await translations.views(
+    "learning_track",
+    dash.tracks.map(({ track }) => track),
+    translatableFields.learning_track,
+    (track) => track.contentLocale,
+  );
   const trackOptions = dash.tracks.map(({ track }) => ({ value: track.id, label: track.name }));
   const statusLabel = { planned: t("planned"), in_progress: t("inProgress"), completed: t("completed") } as const;
 
@@ -37,6 +45,15 @@ export default async function LearningPage() {
       <Field name="progress" label={`${c("progress")} (%)`} type="number" min={0} max={100} defaultValue={tr?.progress ?? 0} hint="Used when scores are not set" />
       <Field name="targetDate" label={t("targetDate")} type="date" defaultValue={tr?.targetDate} />
       <Field name="isPublic" label={c("public")} type="checkbox" defaultValue={tr?.isPublic ?? true} />
+      <TranslationFields
+        fields={[
+          { name: "currentLevel", label: t("currentLevel") },
+          { name: "targetLevel", label: t("targetLevel") },
+        ]}
+        contentLocale={tr?.contentLocale}
+        views={tr ? levelViews[tr.id] : undefined}
+        aiEnabled={translations.enabled}
+      />
     </FieldGrid>
   );
 

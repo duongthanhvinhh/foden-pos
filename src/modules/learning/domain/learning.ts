@@ -4,6 +4,7 @@ import { entityBase, nullableNumber, nullableString } from "@/core/entity";
 import type { CrudRepository } from "@/core/repository";
 import { clamp } from "@/core/utils";
 import { fd } from "@/core/validation";
+import { contentLocaleSchema } from "@/modules/translation/domain/translation";
 
 export const trackKinds = ["ielts", "chinese", "masters", "custom"] as const;
 export type TrackKind = (typeof trackKinds)[number];
@@ -21,6 +22,8 @@ export const learningTrackSchema = z.object({
   targetDate: nullableString,
   isPublic: z.boolean(),
   sortOrder: z.number().int(),
+  /** Language the level labels are written in; the other language is a stored translation. */
+  contentLocale: contentLocaleSchema.default("en"),
 });
 export type LearningTrack = z.infer<typeof learningTrackSchema>;
 
@@ -35,6 +38,7 @@ export const learningTrackInputSchema = z.object({
   progress: fd.int(0, 100).default(0),
   targetDate: fd.optionalDate(),
   isPublic: fd.checkbox(),
+  contentLocale: contentLocaleSchema.optional(),
 });
 export type LearningTrackInput = z.infer<typeof learningTrackInputSchema>;
 

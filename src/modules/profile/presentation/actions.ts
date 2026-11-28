@@ -7,17 +7,13 @@ import type { ActionState } from "@/core/action-state";
 import { getAppContainer } from "@/infrastructure/container";
 import { createFormAction, revalidateApp, runAction, toErrorState, uuidArg } from "@/infrastructure/http/create-action";
 import { scheduleTranslation } from "@/modules/translation/presentation/schedule";
-import { translatableFields } from "@/modules/translation/domain/translation";
+import { pickFields, translatableFields } from "@/modules/translation/domain/translation";
 import { getLocale } from "next-intl/server";
 import { defaultFocusAreas, defaultInterestAreas, defaultTimeline } from "../application/sample-content";
 import { profileCollectionKeys, profileCollections, profileInputSchema, type ProfileCollectionKey } from "../domain/profile";
 
 const paths = ["/", "/dashboard/profile"];
 const collectionKey = z.enum(profileCollectionKeys as [ProfileCollectionKey, ...ProfileCollectionKey[]]);
-
-/** Picks an entity's translatable fields (e.g. title/description) as plain strings. */
-const pickFields = (entity: Record<string, unknown>, fields: readonly string[]) =>
-  Object.fromEntries(fields.map((f) => [f, typeof entity[f] === "string" ? (entity[f] as string) : null]));
 
 export const saveProfile = createFormAction(
   profileInputSchema,

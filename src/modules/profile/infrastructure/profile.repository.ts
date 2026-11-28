@@ -77,6 +77,8 @@ export class SupabaseFocusLinkReader implements FocusLinkReader {
         r.track_kind === null || r.track_kind === undefined
           ? null
           : {
+              ...(r.track_id ? { id: String(r.track_id) } : {}),
+              ...(r.track_content_locale === "en" || r.track_content_locale === "vi" ? { contentLocale: r.track_content_locale } : {}),
               kind: r.track_kind as NonNullable<FocusLink["track"]>["kind"],
               currentLevel: (r.track_current_level as string | null) ?? null,
               targetLevel: (r.track_target_level as string | null) ?? null,

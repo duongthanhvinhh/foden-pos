@@ -5,10 +5,7 @@ import { getAppContainer } from "@/infrastructure/container";
 import { runAction } from "@/infrastructure/http/create-action";
 import { profileCollectionKeys, profileCollections } from "@/modules/profile/domain/profile";
 import type { SyncRequest, SyncResult } from "../application/translation.service";
-import { translatableFields } from "../domain/translation";
-
-const pick = (entity: Record<string, unknown>, fields: readonly string[]) =>
-  Object.fromEntries(fields.map((f) => [f, typeof entity[f] === "string" ? (entity[f] as string) : null]));
+import { pickFields as pick, translatableFields } from "../domain/translation";
 
 /** Creates/refreshes translations for every piece of public content (backfill). Manual edits are kept. */
 export async function translateAllPublicContent() {
@@ -31,6 +28,10 @@ export async function translateAllPublicContent() {
         }
       }
 
+      for (const track of await c.learning.listTracks()) {
+        requests.push({ entityType: "learning_track", entityId: track.id, sourceLocale: track.contentLocale, sourceFields: pick(track, translatableFields.learning_track), isPublic: track.isPublic });
+      }
+
       for (const summary of await c.blog.list()) {
         const post = await c.blog.get(summary.id);
         requests.push({
@@ -46,6 +47,6 @@ export async function translateAllPublicContent() {
       if (result.failed && result.translated === 0) throw new ExternalServiceError("Gemini");
       return result;
     },
-    { revalidate: ["/", "/blog", "/blog/[slug]", "/dashboard/profile", "/dashboard/blog"] },
+    { revalidate: ["/", "/blog", "/blog/[slug]", "/dashboard/profile", "/dashboard/blog", "/dashboard/learning"] },
   );
 }

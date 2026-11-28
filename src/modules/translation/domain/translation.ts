@@ -24,10 +24,17 @@ export const translatableFields = {
   education: ["degree", "field", "description"],
   achievement: ["title", "description"],
   blog: ["title", "excerpt", "contentHtml", "seoTitle", "seoDescription"],
+  learning_track: ["currentLevel", "targetLevel"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type TranslatableEntity = keyof typeof translatableFields;
 export type TranslatableField<E extends TranslatableEntity> = (typeof translatableFields)[E][number];
+
+/** An entity's translatable fields as plain strings (non-strings become null). */
+export function pickFields(entity: object, fields: readonly string[]): Record<string, string | null> {
+  const record = entity as Record<string, unknown>;
+  return Object.fromEntries(fields.map((f) => [f, typeof record[f] === "string" ? (record[f] as string) : null]));
+}
 
 /** Fields that contain rich-text HTML (sanitised, tags preserved by the translator). */
 export const htmlFields: ReadonlySet<string> = new Set(["contentHtml"]);

@@ -41,6 +41,7 @@ import { SettingsService } from "@/modules/settings/application/settings.service
 import { SupabaseSettingsRepository } from "@/modules/settings/infrastructure/settings.repository";
 import { SportService } from "@/modules/sports/application/sport.service";
 import { TranslationService } from "@/modules/translation/application/translation.service";
+import type { ContentLocale } from "@/modules/translation/domain/translation";
 import { SupabaseTranslationRepository } from "@/modules/translation/infrastructure/translation.repository";
 import {
   createSportMetricRepository,
@@ -148,7 +149,8 @@ export const getPublicContainer = cache(() => {
     ownerId,
     portfolio: new PortfolioQuery(new SupabaseProfileRepository(db), supabaseCollectionRepositories(db), translations, ownerId, new SupabaseFocusLinkReader(db)),
     blog: new SupabasePublicBlogReader(db, ownerId, translations),
-    learningTracks: () => tracks.list({ where: { userId: ownerId }, orderBy: [{ field: "sortOrder" }] }),
+    learningTracks: async (locale: ContentLocale) =>
+      translations.localize("learning_track", await tracks.list({ where: { userId: ownerId }, orderBy: [{ field: "sortOrder" }] }), locale, (t) => t.contentLocale),
     studyMinutes: (days: number) => fetchPublicStudyMinutes(db, ownerId, days),
     contact: new ContactService(new SupabaseContactRepository(db), ownerId),
   };

@@ -2,13 +2,25 @@
 
 import { getAppContainer } from "@/infrastructure/container";
 import { createFormAction, runAction, uuidArg, withOptionalId } from "@/infrastructure/http/create-action";
+import { scheduleTranslation } from "@/modules/translation/presentation/schedule";
+import { pickFields, translatableFields } from "@/modules/translation/domain/translation";
 import { learningLogInputSchema, learningSubjectInputSchema, learningTrackInputSchema } from "../domain/learning";
 
 const paths = ["/", "/dashboard", "/dashboard/habits", "/dashboard/learning", "/dashboard/analytics"];
 
 export const saveTrack = createFormAction(
   withOptionalId(learningTrackInputSchema),
-  async ({ id, ...input }) => void (await (await getAppContainer()).learning.saveTrack(id ?? null, input)),
+  async ({ id, ...input }, raw) => {
+    const c = await getAppContainer();
+    const track = await c.learning.saveTrack(id ?? null, input);
+    // Level labels are public: translate them into the other language after the response.
+    scheduleTranslation(
+      c.translations,
+      { entityType: "learning_track", entityId: track.id, sourceLocale: track.contentLocale, sourceFields: pickFields(track, translatableFields.learning_track), isPublic: track.isPublic },
+      raw,
+      paths,
+    );
+  },
   { name: "learning.saveTrack", revalidate: paths },
 );
 

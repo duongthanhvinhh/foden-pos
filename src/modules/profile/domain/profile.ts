@@ -3,7 +3,7 @@ import { entityBase, nullableString } from "@/core/entity";
 import type { CrudRepository } from "@/core/repository";
 import { fd } from "@/core/validation";
 import { trackProgressFromTotals, type LearningTrack } from "@/modules/learning/domain/learning";
-import { contentLocaleSchema, type TranslatableEntity } from "@/modules/translation/domain/translation";
+import { contentLocaleSchema, type ContentLocale, type TranslatableEntity } from "@/modules/translation/domain/translation";
 
 // ───────────────────────────── Profile (aggregate root) ─────────────────────────────
 export const profileSchema = z.object({
@@ -270,6 +270,9 @@ export interface FocusLink {
   source: "goal" | "learning_track";
   goal: { progress: number; status: string; targetDate: string | null } | null;
   track: {
+    /** Present when the database returns it (migration 0015); used to apply the levels' translation. */
+    id?: string;
+    contentLocale?: ContentLocale;
     kind: LearningTrack["kind"];
     currentLevel: string | null;
     targetLevel: string | null;

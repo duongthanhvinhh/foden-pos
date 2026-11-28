@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { computeGpa, studyTotals, subjectCompletion, toFourPointScale, trackProgress, type LearningSubject, type LearningTrack } from "./learning";
+import { localizeEntity, translatableFields, type TranslationRecord } from "@/modules/translation/domain/translation";
+import { computeGpa, studyTotals, subjectCompletion, toFourPointScale, trackProgress, learningTrackSchema, type LearningSubject, type LearningTrack } from "./learning";
 
 const base = { id: "00000000-0000-4000-8000-000000000001", createdAt: "", updatedAt: "" };
 const subject = (o: Partial<LearningSubject>): LearningSubject => ({ ...base, trackId: base.id, name: "S", credits: 3, grade: null, status: "planned", semester: null, ...o });
@@ -16,6 +17,7 @@ const track = (o: Partial<LearningTrack>): LearningTrack => ({
   targetDate: null,
   isPublic: true,
   sortOrder: 0,
+  contentLocale: "en",
   ...o,
 });
 
@@ -50,5 +52,30 @@ describe("studyTotals", () => {
       { loggedOn: "2026-11-29", minutes: 999 },
     ];
     expect(studyTotals(logs, "2026-11-28")).toMatchObject({ today: 30, week: 90, month: 105, last30Days: 205, activeDays30: 4 });
+  });
+});
+
+describe("track level labels", () => {
+  it("are shown in the reader's language when a translation exists", () => {
+    const masters = track({ kind: "masters", name: "Master of IT Management", currentLevel: "Năm 2", targetLevel: "Tốt nghiệp", contentLocale: "vi" });
+    const records: TranslationRecord[] = (["currentLevel", "targetLevel"] as const).map((field, i) => ({
+      entityType: "learning_track",
+      entityId: masters.id,
+      field,
+      locale: "en",
+      sourceLocale: "vi",
+      value: ["Year 2", "Graduate"][i] ?? "",
+      source: "auto",
+      sourceHash: null,
+      isPublic: true,
+    }));
+    expect(translatableFields.learning_track).toEqual(["currentLevel", "targetLevel"]);
+    expect(localizeEntity(masters, "vi", "en", records)).toMatchObject({ name: "Master of IT Management", currentLevel: "Year 2", targetLevel: "Graduate" });
+    expect(localizeEntity(masters, "vi", "vi", records)).toMatchObject({ currentLevel: "Năm 2", targetLevel: "Tốt nghiệp" });
+  });
+
+  it("rows saved before the column existed read as English", () => {
+    const { contentLocale: _omit, ...row } = track({});
+    expect(learningTrackSchema.parse(row).contentLocale).toBe("en");
   });
 });

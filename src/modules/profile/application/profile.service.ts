@@ -101,13 +101,14 @@ export class PortfolioQuery {
       ]);
 
     const byLocale = <T extends { contentLocale: ContentLocale }>(item: T) => item.contentLocale;
-    const [localProfile, localEducations, localAchievements, localTimeline, localInterests, localFocus] = await Promise.all([
+    const [localProfile, localEducations, localAchievements, localTimeline, localInterests, localFocus, localLinks] = await Promise.all([
       profile ? this.translations.localize("profile", [profile], locale, byLocale).then((r) => r[0] ?? profile) : Promise.resolve(null),
       this.translations.localize("education", educations, locale, byLocale),
       this.translations.localize("achievement", achievements, locale, byLocale),
       this.translations.localize("timeline_event", timelineEvents, locale, byLocale),
       this.translations.localize("interest_area", interestAreas, locale, byLocale),
       this.translations.localize("focus_area", focusAreas, locale, byLocale),
+      this.localizeTrackLevels(links, locale),
     ]);
 
     return {
@@ -120,7 +121,20 @@ export class PortfolioQuery {
       timelineEvents: localTimeline.sort((a, b) => a.year - b.year),
       interestAreas: localInterests,
       focusAreas: localFocus,
-      focusLinks: byFocusId(links),
+      focusLinks: byFocusId(localLinks),
     };
+  }
+
+  /** A focus area synced to a learning track shows the track's level labels in the reader's language. */
+  private async localizeTrackLevels(links: FocusLink[], locale: ContentLocale): Promise<FocusLink[]> {
+    const tracks = links.flatMap((l) => (l.track?.id ? [{ ...l.track, id: l.track.id }] : []));
+    if (tracks.length === 0) return links;
+    const local = new Map(
+      (await this.translations.localize("learning_track", tracks, locale, (t) => t.contentLocale ?? "en")).map((t) => [t.id, t]),
+    );
+    return links.map((l) => {
+      const track = l.track?.id ? local.get(l.track.id) : undefined;
+      return track ? { ...l, track } : l;
+    });
   }
 }

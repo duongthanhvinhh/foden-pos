@@ -41,7 +41,7 @@ export async function loadHome(locale: ContentLocale): Promise<HomeData> {
   if (container) {
     const results = await Promise.allSettled([
       container.portfolio.get(locale),
-      container.learningTracks(),
+      container.learningTracks(locale),
       container.studyMinutes(28),
       container.blog.listPublished({ locale, limit: 3 }),
     ]);
