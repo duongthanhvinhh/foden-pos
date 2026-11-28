@@ -14,9 +14,12 @@ export default async function BlogEditPage({ params }: { params: Promise<{ id: s
   if (id !== "new" && !uuid.test(id)) notFound();
   const t = await getTranslations("blog");
   const locale = await getLocale();
-  const { blog, user } = await getAppContainer();
+  const { blog, user, translations } = await getAppContainer();
   const [post, categories] = await Promise.all([id === "new" ? null : blog.get(id).catch(() => null), blog.listCategories()]);
   if (id !== "new" && !post) notFound();
+  const views = post
+    ? (await translations.views("blog", [post], ["title", "excerpt", "contentHtml", "seoTitle", "seoDescription"], (p) => p.locale))[post.id]
+    : undefined;
 
   return (
     <>
@@ -33,7 +36,7 @@ export default async function BlogEditPage({ params }: { params: Promise<{ id: s
           ) : null
         }
       />
-      <BlogEditor post={post} categories={categories} userId={user.id} defaultLocale={locale} />
+      <BlogEditor post={post} categories={categories} userId={user.id} defaultLocale={locale} translationViews={views} aiEnabled={translations.enabled} />
     </>
   );
 }

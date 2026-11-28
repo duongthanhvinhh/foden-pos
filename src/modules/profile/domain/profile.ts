@@ -2,6 +2,7 @@ import { z } from "zod";
 import { entityBase, nullableString } from "@/core/entity";
 import type { CrudRepository } from "@/core/repository";
 import { fd } from "@/core/validation";
+import { contentLocaleSchema, type TranslatableEntity } from "@/modules/translation/domain/translation";
 
 // ───────────────────────────── Profile (aggregate root) ─────────────────────────────
 export const profileSchema = z.object({
@@ -9,11 +10,10 @@ export const profileSchema = z.object({
   fullName: z.string(),
   headline: z.string(),
   tagline: z.string(),
-  taglineVi: z.string(),
   bio: z.string(),
-  bioVi: z.string(),
   careerSummary: z.string(),
-  careerSummaryVi: z.string(),
+  /** Language the owner wrote the text fields in; the other language is machine-translated. */
+  contentLocale: contentLocaleSchema,
   avatarUrl: nullableString,
   cvUrl: nullableString,
   email: nullableString,
@@ -31,9 +31,8 @@ export const profileInputSchema = z.object({
   headline: fd.text(120),
   tagline: fd.textOrEmpty(300),
   bio: fd.textOrEmpty(3000),
-  bioVi: fd.textOrEmpty(3000),
   careerSummary: fd.textOrEmpty(3000),
-  careerSummaryVi: fd.textOrEmpty(3000),
+  contentLocale: contentLocaleSchema,
   email: z.preprocess((v) => (v === "" ? null : v), z.string().email().nullable()),
   phone: fd.optionalText(40),
   location: fd.optionalText(120),
@@ -59,6 +58,7 @@ export function ageOn(birthDate: string | null, today: Date = new Date()): numbe
 // ───────────────────────────── Profile collections ─────────────────────────────
 const sortAndVisibility = { sortOrder: z.number().int(), isPublic: z.boolean() };
 const sortAndVisibilityInput = { sortOrder: fd.int(0, 9999).default(0), isPublic: fd.checkbox() };
+const writtenIn = { contentLocale: contentLocaleSchema };
 
 export const educationSchema = z.object({
   ...entityBase,
@@ -69,6 +69,7 @@ export const educationSchema = z.object({
   endYear: z.number().int().nullable(),
   status: z.enum(["completed", "in_progress"]),
   description: nullableString,
+  ...writtenIn,
   ...sortAndVisibility,
 });
 export const educationInputSchema = z.object({
@@ -79,6 +80,7 @@ export const educationInputSchema = z.object({
   endYear: fd.optionalInt(1950, 2100),
   status: z.enum(["completed", "in_progress"]),
   description: fd.optionalText(2000),
+  ...writtenIn,
   ...sortAndVisibilityInput,
 });
 
@@ -121,12 +123,14 @@ export const achievementSchema = z.object({
   title: z.string(),
   description: nullableString,
   achievedAt: nullableString,
+  ...writtenIn,
   ...sortAndVisibility,
 });
 export const achievementInputSchema = z.object({
   title: fd.text(200),
   description: fd.optionalText(2000),
   achievedAt: fd.optionalDate(),
+  ...writtenIn,
   ...sortAndVisibilityInput,
 });
 
@@ -150,30 +154,28 @@ export const socialLinkInputSchema = z
     if (!ok) ctx.addIssue({ code: "custom", path: ["url"], message: v.platform === "email" ? "Invalid email" : "Must start with http(s)://" });
   });
 
-const bilingualEntity = {
+const translatableEntity = {
   title: z.string(),
-  titleVi: z.string(),
   description: z.string(),
-  descriptionVi: z.string(),
+  ...writtenIn,
 };
-const bilingualInput = {
+const translatableInput = {
   title: fd.text(200),
-  titleVi: fd.textOrEmpty(200),
   description: fd.textOrEmpty(2000),
-  descriptionVi: fd.textOrEmpty(2000),
+  ...writtenIn,
 };
 
 export const timelineEventSchema = z.object({
   ...entityBase,
   year: z.number().int(),
   icon: nullableString,
-  ...bilingualEntity,
+  ...translatableEntity,
   ...sortAndVisibility,
 });
 export const timelineEventInputSchema = z.object({
   year: fd.int(1950, 2100),
   icon: fd.optionalText(8),
-  ...bilingualInput,
+  ...translatableInput,
   ...sortAndVisibilityInput,
 });
 
@@ -181,25 +183,25 @@ export const interestAreaSchema = z.object({
   ...entityBase,
   icon: z.string(),
   progress: z.number().int().nullable(),
-  ...bilingualEntity,
+  ...translatableEntity,
   ...sortAndVisibility,
 });
 export const interestAreaInputSchema = z.object({
   icon: fd.text(8),
   progress: fd.optionalInt(0, 100),
-  ...bilingualInput,
+  ...translatableInput,
   ...sortAndVisibilityInput,
 });
 
 export const focusAreaSchema = z.object({
   ...entityBase,
   progress: z.number().int(),
-  ...bilingualEntity,
+  ...translatableEntity,
   ...sortAndVisibility,
 });
 export const focusAreaInputSchema = z.object({
   progress: fd.int(0, 100),
-  ...bilingualInput,
+  ...translatableInput,
   ...sortAndVisibilityInput,
 });
 
@@ -214,15 +216,15 @@ export type FocusArea = z.infer<typeof focusAreaSchema>;
 
 /** Registry of profile collections: one generic CRUD flow serves all of them. */
 export const profileCollections = {
-  educations: { entity: educationSchema, input: educationInputSchema, label: "Education" },
-  languages: { entity: languageSchema, input: languageInputSchema, label: "Language" },
-  certificates: { entity: certificateSchema, input: certificateInputSchema, label: "Certificate" },
-  achievements: { entity: achievementSchema, input: achievementInputSchema, label: "Achievement" },
-  socialLinks: { entity: socialLinkSchema, input: socialLinkInputSchema, label: "Social link" },
-  timelineEvents: { entity: timelineEventSchema, input: timelineEventInputSchema, label: "Timeline event" },
-  interestAreas: { entity: interestAreaSchema, input: interestAreaInputSchema, label: "Interest area" },
-  focusAreas: { entity: focusAreaSchema, input: focusAreaInputSchema, label: "Focus area" },
-} as const;
+  educations: { entity: educationSchema, input: educationInputSchema, label: "Education", translation: "education" },
+  languages: { entity: languageSchema, input: languageInputSchema, label: "Language", translation: null },
+  certificates: { entity: certificateSchema, input: certificateInputSchema, label: "Certificate", translation: null },
+  achievements: { entity: achievementSchema, input: achievementInputSchema, label: "Achievement", translation: "achievement" },
+  socialLinks: { entity: socialLinkSchema, input: socialLinkInputSchema, label: "Social link", translation: null },
+  timelineEvents: { entity: timelineEventSchema, input: timelineEventInputSchema, label: "Timeline event", translation: "timeline_event" },
+  interestAreas: { entity: interestAreaSchema, input: interestAreaInputSchema, label: "Interest area", translation: "interest_area" },
+  focusAreas: { entity: focusAreaSchema, input: focusAreaInputSchema, label: "Focus area", translation: "focus_area" },
+} as const satisfies Record<string, { entity: unknown; input: unknown; label: string; translation: TranslatableEntity | null }>;
 
 export type ProfileCollectionKey = keyof typeof profileCollections;
 export const profileCollectionKeys = Object.keys(profileCollections) as ProfileCollectionKey[];

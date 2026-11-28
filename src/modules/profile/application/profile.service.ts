@@ -1,4 +1,6 @@
 import { NotFoundError } from "@/core/errors";
+import type { TranslationService } from "@/modules/translation/application/translation.service";
+import type { ContentLocale } from "@/modules/translation/domain/translation";
 import {
   profileCollectionKeys,
   type CollectionEntity,
@@ -60,10 +62,12 @@ export class PortfolioQuery {
   constructor(
     private readonly profiles: ProfileRepository,
     private readonly collections: CollectionRepositoryFactory,
+    private readonly translations: TranslationService,
     private readonly ownerId: string,
   ) {}
 
-  async get(): Promise<PublicPortfolio> {
+  /** Portfolio as shown to a visitor in `locale`: machine/manual translations applied, originals as fallback. */
+  async get(locale: ContentLocale): Promise<PublicPortfolio> {
     const list = <K extends ProfileCollectionKey>(key: K) =>
       this.collections(key).list({
         where: { userId: this.ownerId },
@@ -82,6 +86,27 @@ export class PortfolioQuery {
         list("interestAreas"),
         list("focusAreas"),
       ]);
-    return { profile, educations, languages, certificates, achievements, socialLinks, timelineEvents: timelineEvents.sort((a, b) => a.year - b.year), interestAreas, focusAreas };
+
+    const byLocale = <T extends { contentLocale: ContentLocale }>(item: T) => item.contentLocale;
+    const [localProfile, localEducations, localAchievements, localTimeline, localInterests, localFocus] = await Promise.all([
+      profile ? this.translations.localize("profile", [profile], locale, byLocale).then((r) => r[0] ?? profile) : Promise.resolve(null),
+      this.translations.localize("education", educations, locale, byLocale),
+      this.translations.localize("achievement", achievements, locale, byLocale),
+      this.translations.localize("timeline_event", timelineEvents, locale, byLocale),
+      this.translations.localize("interest_area", interestAreas, locale, byLocale),
+      this.translations.localize("focus_area", focusAreas, locale, byLocale),
+    ]);
+
+    return {
+      profile: localProfile,
+      educations: localEducations,
+      languages,
+      certificates,
+      achievements: localAchievements,
+      socialLinks,
+      timelineEvents: localTimeline.sort((a, b) => a.year - b.year),
+      interestAreas: localInterests,
+      focusAreas: localFocus,
+    };
   }
 }

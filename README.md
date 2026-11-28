@@ -37,7 +37,8 @@ cp .env.example .env.local
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL (sitemap, OG, JSON-LD) |
 | `SITE_OWNER_ID` | `auth.users.id` whose public profile the site renders |
 | `OWNER_EMAILS` | Comma-separated allowlist for `/dashboard` |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | [Google AI Studio](https://aistudio.google.com/apikey) key; default model `gemini-2.5-flash` |
+| `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com/apikey) key (free tier). Enables the assistant, insights and automatic translation |
+| `GEMINI_MODEL`, `GEMINI_TRANSLATION_MODEL` | Optional. Defaults `gemini-flash-latest` (assistant) and `gemini-flash-lite-latest` (translation); aliases survive model retirements |
 
 No service-role key is used anywhere: the app only acts as the anonymous visitor or the signed-in owner, and RLS enforces everything.
 
@@ -57,11 +58,12 @@ Public site: `http://localhost:3000` (Vietnamese at `/vi`). Dashboard: `/dashboa
 | Script | Description |
 |---|---|
 | `npm run dev` | Dev server (Turbopack) |
-| `npm run build` / `npm start` | Production build (webpack) / serve. Requires Node 22 (see `.nvmrc`). |
+| `npm run build` / `npm start` | Production build (webpack) / serve. Requires Node 22 (see `.nvmrc`). `prebuild` clears `.next/cache/fetch-cache` so a build never reuses data fetched before a schema migration. |
 | `npm run lint` | ESLint (Next + TypeScript rules, domain-layer import boundaries) |
 | `npm run typecheck` | `tsc --noEmit` (strict, `noUncheckedIndexedAccess`) |
 | `npm test` | Vitest: domain rules + core kernel |
 | `npm run test:e2e` | Playwright: public pages (EN/VI), auth guard, API guard, axe a11y, desktop + mobile |
+| `npm run i18n:translate` / `npm run i18n:check` | Fill missing Vietnamese UI strings with Gemini / list missing keys |
 | `npm run db:push` / `npm run db:types` | Supabase CLI helpers |
 
 E2E needs Supabase env vars, but placeholder values work: public pages fall back to default content and never throw. On macOS versions without a bundled Playwright Chromium, run with `E2E_CHANNEL=chrome` to use the installed Chrome.
@@ -73,6 +75,12 @@ E2E needs Supabase env vars, but placeholder values work: public pages fall back
 3. Pull requests get Preview deployments and `main` deploys to Production. `.github/workflows/ci.yml` runs lint → typecheck → unit → build → e2e, so make those checks required in branch protection.
 4. Migrations: run the manual **Database migrations** workflow (needs the `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` and `SUPABASE_DB_PASSWORD` secrets).
 5. In Supabase **Auth → URL configuration**, add your Vercel domain to the redirect URLs (needed for `/auth/callback` with OAuth or magic links).
+
+## Bilingual content (write once)
+
+Write public content in **one** language (the "Written in" field; blog posts use "Post language"). When you save, Gemini translates it into the other language in the background and the public site serves each visitor their language. Each form has a translation panel: entries marked *Auto* are refreshed when you change the original; anything you edit becomes *Edited* and is never overwritten (it is flagged if the original changes later). Use **Settings → Translate all public content** for existing content. Private data is never translated or sent to Gemini.
+
+Note: on Google's free tier, submitted content may be used to improve Google's products. Only public content is sent.
 
 ## Architecture in one paragraph
 

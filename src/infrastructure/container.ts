@@ -3,6 +3,8 @@ import { cache } from "react";
 import { systemClock } from "@/core/clock";
 import { UnauthorizedError } from "@/core/errors";
 import { GeminiLanguageModel, UnavailableLanguageModel } from "@/infrastructure/ai/gemini";
+import { LlmTranslator } from "@/infrastructure/ai/llm-translator";
+import { createLogger } from "@/infrastructure/logger";
 import { env, isSupabaseConfigured } from "@/infrastructure/env";
 import { sanitizeRichText } from "@/infrastructure/html/sanitize";
 import { SupabaseCrudRepository } from "@/infrastructure/supabase/repository";
@@ -38,11 +40,16 @@ import { createBookNoteRepository, createBookRepository } from "@/modules/readin
 import { SettingsService } from "@/modules/settings/application/settings.service";
 import { SupabaseSettingsRepository } from "@/modules/settings/infrastructure/settings.repository";
 import { SportService } from "@/modules/sports/application/sport.service";
+import { TranslationService } from "@/modules/translation/application/translation.service";
+import { SupabaseTranslationRepository } from "@/modules/translation/infrastructure/translation.repository";
 import {
   createSportMetricRepository,
   createSportRepository,
   createSportSessionRepository,
 } from "@/modules/sports/infrastructure/sport.repository";
+
+const translationLog = createLogger("translation");
+const reportTranslationError = (error: unknown) => translationLog.warn("translation failed (content was saved)", { error });
 
 /**
  * Composition root for authenticated requests. Memoised per request via React `cache`,
@@ -71,8 +78,17 @@ export const getAppContainer = cache(async () => {
   const snapshot = new SnapshotService({ goals, learning, habits, sports, reading, calendar, settings, clock });
   const contact = new ContactService(new SupabaseContactRepository(db), user.id);
 
-  const { GEMINI_API_KEY, GEMINI_MODEL } = env();
-  const model = GEMINI_API_KEY ? new GeminiLanguageModel(GEMINI_API_KEY, GEMINI_MODEL) : new UnavailableLanguageModel();
+  const { GEMINI_API_KEY, GEMINI_MODEL, GEMINI_TRANSLATION_MODEL } = env();
+  // Assistant/insights: the main model, falling back to the lite one when overloaded.
+  const gemini = GEMINI_API_KEY ? new GeminiLanguageModel(GEMINI_API_KEY, GEMINI_MODEL, GEMINI_TRANSLATION_MODEL) : null;
+  const translationModel = GEMINI_API_KEY ? new GeminiLanguageModel(GEMINI_API_KEY, GEMINI_TRANSLATION_MODEL, GEMINI_MODEL) : null;
+  const model = gemini ?? new UnavailableLanguageModel();
+  const translations = new TranslationService(
+    new SupabaseTranslationRepository(db),
+    translationModel ? new LlmTranslator(translationModel) : null,
+    sanitizeRichText,
+    reportTranslationError,
+  );
 
   const assistant = async () => {
     const me = await profile.getProfile().catch(() => null);
@@ -109,6 +125,7 @@ export const getAppContainer = cache(async () => {
     contact,
     assistant,
     insights,
+    translations,
   };
 });
 
@@ -125,10 +142,12 @@ export const getPublicContainer = cache(() => {
   }
   const db = createSupabasePublicClient();
   const tracks = new SupabaseCrudRepository<LearningTrack, never>(db, "learning_tracks", learningTrackSchema, "Learning track");
+  // Read-only: anonymous visitors see stored translations of public content; nothing is translated here.
+  const translations = new TranslationService(new SupabaseTranslationRepository(db), null, sanitizeRichText);
   return {
     ownerId,
-    portfolio: new PortfolioQuery(new SupabaseProfileRepository(db), supabaseCollectionRepositories(db), ownerId),
-    blog: new SupabasePublicBlogReader(db, ownerId),
+    portfolio: new PortfolioQuery(new SupabaseProfileRepository(db), supabaseCollectionRepositories(db), translations, ownerId),
+    blog: new SupabasePublicBlogReader(db, ownerId, translations),
     learningTracks: () => tracks.list({ where: { userId: ownerId }, orderBy: [{ field: "sortOrder" }] }),
     studyMinutes: (days: number) => fetchPublicStudyMinutes(db, ownerId, days),
     contact: new ContactService(new SupabaseContactRepository(db), ownerId),

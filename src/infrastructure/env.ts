@@ -15,7 +15,10 @@ const serverSchema = z.object({
     .string()
     .optional()
     .transform((v) => (v && v.trim() && !/^<.*>$/.test(v.trim()) ? v.trim() : undefined)),
-  GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
+  // Aliases track Google's current models, so retired versions (e.g. gemini-2.5-flash for new keys) don't break the app.
+  GEMINI_MODEL: z.string().default("gemini-flash-latest"),
+  /** Translation: the lite model is fast, highly available and has the larger free quota. */
+  GEMINI_TRANSLATION_MODEL: z.string().default("gemini-flash-lite-latest"),
 });
 
 export type ServerEnv = z.infer<typeof serverSchema>;

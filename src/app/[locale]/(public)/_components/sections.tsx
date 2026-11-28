@@ -1,8 +1,7 @@
 import { ArrowRight, Download, Mail, MapPin } from "lucide-react";
 import Image from "next/image";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { localized } from "@/core/localized";
 import { formatMinutes } from "@/core/utils";
 import { FacebookIcon, GithubIcon, LinkedinIcon, XIcon, YoutubeIcon } from "@/components/ui/brand-icons";
 import { Badge } from "@/components/ui/badge";
@@ -114,14 +113,13 @@ export function Hero({ portfolio }: { portfolio: PublicPortfolio }) {
 
 export function About({ portfolio }: { portfolio: PublicPortfolio }) {
   const t = useTranslations("home");
-  const locale = useLocale();
   const p = portfolio.profile;
   const age = ageOn(p?.birthDate ?? null);
   return (
     <SectionShell id="about" title={t("aboutTitle")}>
       <div className="grid gap-10 lg:grid-cols-5">
         <Reveal className="space-y-6 lg:col-span-3">
-          {p ? <p className="text-lg leading-8 whitespace-pre-line">{localized(p, "bio", locale)}</p> : null}
+          {p ? <p className="text-lg leading-8 whitespace-pre-line">{p.bio}</p> : null}
           <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
             {age !== null ? <Badge variant="secondary">{t("age", { age })}</Badge> : null}
             {p?.location ? (
@@ -130,10 +128,10 @@ export function About({ portfolio }: { portfolio: PublicPortfolio }) {
               </Badge>
             ) : null}
           </div>
-          {p && localized(p, "careerSummary", locale) ? (
+          {p && p.careerSummary ? (
             <div>
               <h3 className="text-sm font-semibold">{t("career")}</h3>
-              <p className="mt-2 leading-7 text-muted-foreground whitespace-pre-line">{localized(p, "careerSummary", locale)}</p>
+              <p className="mt-2 leading-7 text-muted-foreground whitespace-pre-line">{p.careerSummary}</p>
             </div>
           ) : null}
           <div>
@@ -177,7 +175,6 @@ export function About({ portfolio }: { portfolio: PublicPortfolio }) {
 
 export function AreasOfInterest({ areas }: { areas: PublicPortfolio["interestAreas"] }) {
   const t = useTranslations("home");
-  const locale = useLocale();
   return (
     <SectionShell id="interests" title={t("areasTitle")} subtitle={t("areasSubtitle")}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -187,9 +184,9 @@ export function AreasOfInterest({ areas }: { areas: PublicPortfolio["interestAre
               <div className="grid size-11 place-items-center rounded-xl bg-accent text-2xl" aria-hidden>
                 {a.icon}
               </div>
-              <h3 className="mt-5 font-semibold">{localized(a, "title", locale)}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{localized(a, "description", locale)}</p>
-              {a.progress !== null ? <Progress value={a.progress} className="mt-5" label={localized(a, "title", locale)} /> : null}
+              <h3 className="mt-5 font-semibold">{a.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{a.description}</p>
+              {a.progress !== null ? <Progress value={a.progress} className="mt-5" label={a.title} /> : null}
             </Card>
           </Reveal>
         ))}
@@ -200,18 +197,17 @@ export function AreasOfInterest({ areas }: { areas: PublicPortfolio["interestAre
 
 export function CurrentFocus({ areas }: { areas: PublicPortfolio["focusAreas"] }) {
   const t = useTranslations("home");
-  const locale = useLocale();
   return (
     <SectionShell id="focus" title={t("focusTitle")} subtitle={t("focusSubtitle")}>
       <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
         {areas.map((a) => (
           <Reveal key={a.id}>
             <div className="flex items-center justify-between text-sm">
-              <span className="font-medium">{localized(a, "title", locale)}</span>
+              <span className="font-medium">{a.title}</span>
               <span className="text-muted-foreground tabular-nums">{a.progress}%</span>
             </div>
-            <Progress value={a.progress} className="mt-2" label={localized(a, "title", locale)} />
-            {localized(a, "description", locale) ? <p className="mt-2 text-sm text-muted-foreground">{localized(a, "description", locale)}</p> : null}
+            <Progress value={a.progress} className="mt-2" label={a.title} />
+            {a.description ? <p className="mt-2 text-sm text-muted-foreground">{a.description}</p> : null}
           </Reveal>
         ))}
       </div>
@@ -221,7 +217,6 @@ export function CurrentFocus({ areas }: { areas: PublicPortfolio["focusAreas"] }
 
 export function Journey({ events }: { events: PublicPortfolio["timelineEvents"] }) {
   const t = useTranslations("home");
-  const locale = useLocale();
   return (
     <SectionShell id="journey" title={t("journeyTitle")}>
       <ol className="relative ml-3 border-l">
@@ -232,8 +227,8 @@ export function Journey({ events }: { events: PublicPortfolio["timelineEvents"] 
             </span>
             <Reveal>
               <time className="font-mono text-sm text-primary-strong">{e.year}</time>
-              <h3 className="mt-1 font-semibold">{localized(e, "title", locale)}</h3>
-              {localized(e, "description", locale) ? <p className="mt-1 text-sm text-muted-foreground">{localized(e, "description", locale)}</p> : null}
+              <h3 className="mt-1 font-semibold">{e.title}</h3>
+              {e.description ? <p className="mt-1 text-sm text-muted-foreground">{e.description}</p> : null}
             </Reveal>
           </li>
         ))}

@@ -13,25 +13,41 @@ import { socialPlatforms } from "@/modules/profile/domain/profile";
 import { saveProfile } from "@/modules/profile/presentation/actions";
 import { AssetUploads } from "@/modules/profile/presentation/asset-uploads";
 import { CollectionManager, type FieldConfig } from "@/modules/profile/presentation/collection-manager";
+import type { TranslationView } from "@/modules/translation/domain/translation";
+import { TranslationFields, type TranslatedFieldConfig } from "@/modules/translation/presentation/translation-fields";
 
 export default async function ProfilePage() {
   const t = await getTranslations("profile");
   const c = await getTranslations("common");
   const tc = await getTranslations("contact");
   const format = await getFormatter();
-  const { profile, contact, user } = await getAppContainer();
+  const { profile, contact, user, translations } = await getAppContainer();
   const [me, collections, inbox] = await Promise.all([profile.getProfile(), profile.listAllCollections(), contact.inbox(50)]);
+  const aiEnabled = translations.enabled;
+  const byLocale = (i: { contentLocale: "en" | "vi" }) => i.contentLocale;
 
   const visibility: FieldConfig[] = [
     { name: "sortOrder", label: c("sortOrder"), type: "number", defaultValue: 0 },
     { name: "isPublic", label: c("public"), type: "checkbox", defaultValue: true },
   ];
-  const bilingual: FieldConfig[] = [
+  const textFields: FieldConfig[] = [
     { name: "title", label: c("title"), required: true },
-    { name: "titleVi", label: c("titleVi") },
     { name: "description", label: c("description"), type: "textarea" },
-    { name: "descriptionVi", label: c("descriptionVi"), type: "textarea" },
   ];
+  const titleDescription: TranslatedFieldConfig[] = [
+    { name: "title", label: c("title") },
+    { name: "description", label: c("description"), type: "textarea" },
+  ];
+
+  // Machine/manual translations shown in each translatable form.
+  const [profileViews, educationViews, achievementViews, timelineViews, interestViews, focusViews] = await Promise.all([
+    translations.views("profile", [me], ["headline", "bio", "careerSummary"], byLocale),
+    translations.views("education", collections.educations, ["degree", "field", "description"], byLocale),
+    translations.views("achievement", collections.achievements, ["title", "description"], byLocale),
+    translations.views("timeline_event", collections.timelineEvents, ["title", "description"], byLocale),
+    translations.views("interest_area", collections.interestAreas, ["title", "description"], byLocale),
+    translations.views("focus_area", collections.focusAreas, ["title", "description"], byLocale),
+  ]);
 
   const config = {
     educations: {
@@ -47,6 +63,10 @@ export default async function ProfilePage() {
         { name: "description", label: c("description"), type: "textarea" },
         ...visibility,
       ],
+      translation: {
+        fields: [{ name: "degree", label: "Degree" }, { name: "field", label: "Field" }, { name: "description", label: c("description"), type: "textarea" }] as TranslatedFieldConfig[],
+        views: educationViews,
+      },
     },
     languages: {
       primary: "name",
@@ -75,6 +95,7 @@ export default async function ProfilePage() {
       primary: "title",
       secondary: ["achievedAt"],
       fields: [{ name: "title", label: c("title"), required: true, full: true }, { name: "achievedAt", label: c("date"), type: "date" }, { name: "description", label: c("description"), type: "textarea" }, ...visibility],
+      translation: { fields: titleDescription, views: achievementViews },
     },
     socialLinks: {
       primary: "platform",
@@ -88,20 +109,26 @@ export default async function ProfilePage() {
     },
     timelineEvents: {
       primary: "title",
-      secondary: ["year", "titleVi"],
-      fields: [{ name: "year", label: "Year", type: "number", required: true }, { name: "icon", label: "Icon (emoji)" }, ...bilingual, ...visibility],
+      secondary: ["year"],
+      fields: [{ name: "year", label: "Year", type: "number", required: true }, { name: "icon", label: "Icon (emoji)" }, ...textFields, ...visibility],
+      translation: { fields: titleDescription, views: timelineViews },
     },
     interestAreas: {
       primary: "title",
-      secondary: ["icon", "titleVi"],
-      fields: [{ name: "icon", label: "Icon (emoji)", required: true }, { name: "progress", label: `${c("progress")} (optional)`, type: "number" }, ...bilingual, ...visibility],
+      secondary: ["icon"],
+      fields: [{ name: "icon", label: "Icon (emoji)", required: true }, { name: "progress", label: `${c("progress")} (optional)`, type: "number" }, ...textFields, ...visibility],
+      translation: { fields: titleDescription, views: interestViews },
     },
     focusAreas: {
       primary: "title",
-      secondary: ["progress", "titleVi"],
-      fields: [{ name: "progress", label: `${c("progress")} %`, type: "number", required: true, defaultValue: 0 }, ...bilingual, ...visibility],
+      secondary: ["progress"],
+      fields: [{ name: "progress", label: `${c("progress")} %`, type: "number", required: true, defaultValue: 0 }, ...textFields, ...visibility],
+      translation: { fields: titleDescription, views: focusViews },
     },
-  } satisfies Record<keyof typeof collections, { primary: string; secondary: string[]; fields: FieldConfig[] }>;
+  } satisfies Record<
+    keyof typeof collections,
+    { primary: string; secondary: string[]; fields: FieldConfig[]; translation?: { fields: TranslatedFieldConfig[]; views: Record<string, Record<string, TranslationView>> } }
+  >;
 
   const keys = Object.keys(config) as (keyof typeof config)[];
 
@@ -137,15 +164,23 @@ export default async function ProfilePage() {
                   <Field name="fullName" label={t("fullName")} defaultValue={me.fullName} required />
                   <Field name="headline" label={t("headline")} defaultValue={me.headline} required />
                   <Field name="tagline" label={t("tagline")} defaultValue={me.tagline} hint={t("taglineHint")} className="sm:col-span-2" />
-                  <Field name="bio" label={t("bio")} type="textarea" defaultValue={me.bio} rows={6} />
-                  <Field name="bioVi" label={t("bioVi")} type="textarea" defaultValue={me.bioVi} rows={6} />
-                  <Field name="careerSummary" label={t("careerSummary")} type="textarea" defaultValue={me.careerSummary} />
-                  <Field name="careerSummaryVi" label={t("careerSummaryVi")} type="textarea" defaultValue={me.careerSummaryVi} />
+                  <Field name="bio" label={t("bio")} type="textarea" defaultValue={me.bio} rows={6} className="sm:col-span-2" />
+                  <Field name="careerSummary" label={t("careerSummary")} type="textarea" defaultValue={me.careerSummary} className="sm:col-span-2" />
                   <Field name="email" label={t("email")} type="email" defaultValue={me.email} />
                   <Field name="phone" label={t("phone")} defaultValue={me.phone} />
                   <Field name="location" label={t("location")} defaultValue={me.location} />
                   <Field name="birthDate" label={t("birthDate")} type="date" defaultValue={me.birthDate} />
                   <Field name="isPublic" label={t("isPublic")} type="checkbox" defaultValue={me.isPublic} />
+                  <TranslationFields
+                    fields={[
+                      { name: "headline", label: t("headline") },
+                      { name: "bio", label: t("bio"), type: "textarea" },
+                      { name: "careerSummary", label: t("careerSummary"), type: "textarea" },
+                    ]}
+                    contentLocale={me.contentLocale}
+                    views={profileViews[me.id]}
+                    aiEnabled={aiEnabled}
+                  />
                 </FieldGrid>
               </ActionForm>
             </CardContent>
@@ -160,6 +195,8 @@ export default async function ProfilePage() {
               fields={config[k].fields}
               primary={config[k].primary}
               secondary={config[k].secondary}
+              translation={(config[k] as { translation?: { fields: TranslatedFieldConfig[]; views: Record<string, Record<string, TranslationView>> } }).translation}
+              aiEnabled={aiEnabled}
               items={collections[k] as unknown as ({ id: string } & Record<string, unknown>)[]}
             />
           </TabsContent>

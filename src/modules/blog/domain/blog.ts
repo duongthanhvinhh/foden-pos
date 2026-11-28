@@ -60,9 +60,18 @@ export interface BlogRepository extends CrudRepository<BlogPost, Partial<BlogPos
   findBySlug(slug: string): Promise<BlogPost | null>;
 }
 
+/** A published post as shown in one language, with disclosure of machine translation. */
+export interface LocalizedPost {
+  post: BlogPost;
+  /** Language the post was written in, when the reader sees a translation. */
+  translatedFrom: "en" | "vi" | null;
+  machineTranslated: boolean;
+}
+
 export interface PublicBlogReader {
-  listPublished(options: { locale?: string; limit?: number; tag?: string }): Promise<BlogPostSummary[]>;
-  findPublishedBySlug(slug: string): Promise<BlogPost | null>;
+  /** Every published post, shown in `locale` (translated when a translation exists). */
+  listPublished(options: { locale: "en" | "vi"; limit?: number; tag?: string }): Promise<BlogPostSummary[]>;
+  findPublishedBySlug(slug: string, locale: "en" | "vi"): Promise<LocalizedPost | null>;
 }
 
 // ───────────────────────────── Domain rules ─────────────────────────────

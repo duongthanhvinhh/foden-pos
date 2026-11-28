@@ -3,14 +3,29 @@
 import { z } from "zod";
 import { getAppContainer } from "@/infrastructure/container";
 import { createFormAction, runAction, uuidArg, withOptionalId } from "@/infrastructure/http/create-action";
+import { translatableFields } from "@/modules/translation/domain/translation";
+import { scheduleTranslation } from "@/modules/translation/presentation/schedule";
 import { blogCategoryInputSchema, blogPostInputSchema } from "../domain/blog";
 
 const paths = ["/", "/blog", "/blog/[slug]", "/dashboard/blog", "/dashboard/analytics"];
 
 export const saveBlog = createFormAction(
   withOptionalId(blogPostInputSchema),
-  async ({ id, ...input }) => {
-    const post = await (await getAppContainer()).blog.save(id ?? null, input);
+  async ({ id, ...input }, raw) => {
+    const c = await getAppContainer();
+    const post = await c.blog.save(id ?? null, input);
+    scheduleTranslation(
+      c.translations,
+      {
+        entityType: "blog",
+        entityId: post.id,
+        sourceLocale: post.locale,
+        sourceFields: Object.fromEntries(translatableFields.blog.map((f) => [f, post[f]])),
+        isPublic: post.status === "published",
+      },
+      raw,
+      paths,
+    );
     return { id: post.id, slug: post.slug };
   },
   { name: "blog.save", revalidate: paths },

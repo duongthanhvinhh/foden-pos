@@ -17,7 +17,10 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "db:push": "supabase db push",
-    "db:types": "supabase gen types typescript --linked > src/infrastructure/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --linked > src/infrastructure/supabase/database.types.ts",
+    "i18n:translate": "node scripts/i18n-translate.mjs",
+    "i18n:check": "node scripts/i18n-translate.mjs --check",
+    "prebuild": "node -e \"require('fs').rmSync('.next/cache/fetch-cache',{recursive:true,force:true})\""
   },
   "dependencies": {
     "@fullcalendar/core": "^6.1.22",

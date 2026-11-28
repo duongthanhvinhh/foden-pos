@@ -144,7 +144,12 @@
     "views": "{count} views",
     "empty": "No posts yet. Write your first story.",
     "uploadImage": "Upload image",
-    "postLocale": "Post language"
+    "postLocale": "Post language",
+    "autoTranslated": "Automatically translated from {language}.",
+    "translated": "Translated from {language}.",
+    "readOriginal": "Read the original",
+    "lang_en": "English",
+    "lang_vi": "Vietnamese"
   },
   "auth": {
     "title": "Sign in",
@@ -436,5 +441,26 @@
     "messages": "Messages",
     "empty": "Nothing added yet.",
     "taglineHint": "Your slogan. Always shown in English on both language versions of the site."
+  },
+  "translation": {
+    "writtenIn": "Written in",
+    "writtenInHint": "Write in one language only. The {language} version is translated automatically when you save.",
+    "section": "{language} translation",
+    "pending": "Created automatically after saving",
+    "disabled": "Add GEMINI_API_KEY to translate automatically",
+    "hint": "Machine translation of the fields above. Edit any field to correct it; edited translations are kept even when you change the original.",
+    "auto": "Auto",
+    "manual": "Edited",
+    "stale": "Original changed - review",
+    "placeholder": "Not translated yet",
+    "retranslate": "Translate again from scratch (replaces edited translations)",
+    "lang_en": "English",
+    "lang_vi": "Vietnamese",
+    "translateAll": "Translate all public content",
+    "translateAllHint": "Creates or refreshes the translations of your profile, public sections and blog posts. Edited translations are kept.",
+    "translateAllRunning": "Translating…",
+    "translateAllDone": "Translated {count} fields.",
+    "translateAllNothing": "Everything is already translated.",
+    "translateAllFailed": "Some translations failed. Try again in a minute (free-tier limit)."
   }
 }

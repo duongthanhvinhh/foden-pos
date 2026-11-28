@@ -5,12 +5,14 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAppContainer } from "@/infrastructure/container";
 import { saveSettings } from "@/modules/settings/presentation/actions";
+import { TranslateAllButton } from "@/modules/translation/presentation/translate-all-button";
 
 const timezones = ["Asia/Ho_Chi_Minh", "Asia/Bangkok", "Asia/Singapore", "Asia/Shanghai", "Asia/Tokyo", "Australia/Sydney", "Europe/London", "Europe/Berlin", "America/New_York", "America/Los_Angeles", "UTC"];
 
 export default async function SettingsPage() {
   const t = await getTranslations("settings");
   const { prefs, user, aiConfigured } = await getAppContainer();
+  const tt = await getTranslations("translation");
   const zones = timezones.includes(prefs.timezone) ? timezones : [prefs.timezone, ...timezones];
 
   return (
@@ -31,6 +33,15 @@ export default async function SettingsPage() {
             </ActionForm>
           </CardContent>
         </Card>
+        <div className="flex flex-col gap-6">
+        <Card>
+          <CardHeader><CardTitle>{tt("translateAll")}</CardTitle></CardHeader>
+          <CardContent className="space-y-3 text-sm text-muted-foreground">
+            <p>{tt("translateAllHint")}</p>
+            {!aiConfigured ? <p className="text-warning">{tt("disabled")}</p> : null}
+            <TranslateAllButton aiEnabled={aiConfigured} />
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader><CardTitle>{t("account")}</CardTitle></CardHeader>
           <CardContent className="space-y-2 text-sm text-muted-foreground">
@@ -38,6 +49,7 @@ export default async function SettingsPage() {
             <p>Gemini: {aiConfigured ? "configured" : "not configured"}</p>
           </CardContent>
         </Card>
+        </div>
       </div>
     </>
   );

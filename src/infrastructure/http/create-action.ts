@@ -42,16 +42,18 @@ interface ActionOptions<TInput, TResult> {
  */
 export function createFormAction<TSchema extends z.ZodTypeAny, TResult>(
   schema: TSchema,
-  handler: (input: z.output<TSchema>) => Promise<TResult>,
+  /** `raw` is the unvalidated form object, for extra fields outside the schema (e.g. `tr.*`). */
+  handler: (input: z.output<TSchema>, raw: Record<string, unknown>) => Promise<TResult>,
   options: ActionOptions<z.output<TSchema>, TResult>,
 ) {
   return async (_prev: ActionState<TResult>, formData: FormData): Promise<ActionState<TResult>> => {
-    const parsed = schema.safeParse(formDataToObject(formData));
+    const raw = formDataToObject(formData);
+    const parsed = schema.safeParse(raw);
     if (!parsed.success) {
       return { status: "error", message: "Please check the highlighted fields.", fieldErrors: zodFieldErrors(parsed.error) };
     }
     try {
-      const result = await handler(parsed.data);
+      const result = await handler(parsed.data, raw);
       const paths = typeof options.revalidate === "function" ? options.revalidate(parsed.data, result) : options.revalidate;
       if (paths) revalidateApp(paths);
       return { status: "success", message: options.successMessage ?? "Saved.", data: result };

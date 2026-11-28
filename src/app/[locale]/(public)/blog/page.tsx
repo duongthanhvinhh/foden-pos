@@ -30,10 +30,7 @@ export default async function BlogIndex({ params, searchParams }: { params: Prom
   const format = await getFormatter();
   const container = getPublicContainer();
   let posts: BlogPostSummary[] = [];
-  if (container) {
-    posts = await container.blog.listPublished({ locale, tag }).catch(() => []);
-    if (posts.length === 0 && !tag) posts = await container.blog.listPublished({}).catch(() => []);
-  }
+  if (container) posts = await container.blog.listPublished({ locale: locale === "vi" ? "vi" : "en", tag }).catch(() => []);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">

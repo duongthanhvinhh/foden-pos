@@ -9,6 +9,8 @@ import { EmptyState } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import type { TranslationView } from "@/modules/translation/domain/translation";
+import { TranslationFields, type TranslatedFieldConfig } from "@/modules/translation/presentation/translation-fields";
 import { deleteCollectionItem, saveCollectionItem } from "./actions";
 
 export interface FieldConfig {
@@ -31,6 +33,8 @@ export function CollectionManager({
   items,
   primary,
   secondary,
+  translation,
+  aiEnabled = false,
 }: {
   collection: string;
   title: string;
@@ -38,6 +42,9 @@ export function CollectionManager({
   items: Item[];
   primary: string;
   secondary?: string[];
+  /** Present for collections whose text is published bilingually (written once, auto-translated). */
+  translation?: { fields: TranslatedFieldConfig[]; views: Record<string, Record<string, TranslationView>> };
+  aiEnabled?: boolean;
 }) {
   const t = useTranslations("common");
   const tp = useTranslations("profile");
@@ -56,6 +63,14 @@ export function CollectionManager({
           defaultValue={(item?.[f.name] as string | number | boolean | null | undefined) ?? f.defaultValue}
         />
       ))}
+      {translation ? (
+        <TranslationFields
+          fields={translation.fields}
+          contentLocale={item?.contentLocale as "en" | "vi" | undefined}
+          views={item ? translation.views[item.id] : undefined}
+          aiEnabled={aiEnabled}
+        />
+      ) : null}
     </FieldGrid>
   );
 

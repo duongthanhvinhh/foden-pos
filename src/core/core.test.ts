@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { addDays, aggregateByBucket, dailySeries, diffDays, startOfMonth, startOfWeek, toIsoDate } from "./dates";
-import { localized } from "./localized";
 import { readingTime, slugify, stripHtml, formatMinutes, percent } from "./utils";
 import { fd, formDataToObject } from "./validation";
 
@@ -48,13 +47,6 @@ describe("dates", () => {
     expect(aggregateByBucket(logs, (l) => l.d, (l) => l.m, "week")).toEqual([{ bucket: "2026-11-23", value: 50 }, { bucket: "2026-11-30", value: 10 }]);
     expect(dailySeries(logs, (l) => l.d, (l) => l.m, "2026-11-23", "2026-11-25").map((x) => x.value)).toEqual([30, 20, 0]);
   });
-});
-
-describe("localized", () => {
-  const e = { title: "Graduated", titleVi: "Tốt nghiệp", description: "Done", descriptionVi: "" };
-  it("uses the translation when present", () => expect(localized(e, "title", "vi")).toBe("Tốt nghiệp"));
-  it("falls back to English when empty", () => expect(localized(e, "description", "vi")).toBe("Done"));
-  it("uses English for en", () => expect(localized(e, "title", "en")).toBe("Graduated"));
 });
 
 describe("form coercion", () => {

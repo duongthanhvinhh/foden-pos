@@ -144,7 +144,12 @@
     "views": "{count} lượt xem",
     "empty": "Chưa có bài viết. Hãy viết câu chuyện đầu tiên.",
     "uploadImage": "Tải ảnh lên",
-    "postLocale": "Ngôn ngữ bài viết"
+    "postLocale": "Ngôn ngữ bài viết",
+    "autoTranslated": "Bản dịch tự động từ {language}.",
+    "translated": "Được dịch từ {language}.",
+    "readOriginal": "Đọc bản gốc",
+    "lang_en": "tiếng Anh",
+    "lang_vi": "tiếng Việt"
   },
   "auth": {
     "title": "Đăng nhập",
@@ -436,5 +441,26 @@
     "messages": "Tin nhắn",
     "empty": "Chưa có gì.",
     "taglineHint": "Khẩu hiệu của bạn. Luôn hiển thị bằng tiếng Anh trên cả hai phiên bản ngôn ngữ."
+  },
+  "translation": {
+    "writtenIn": "Viết bằng",
+    "writtenInHint": "Chỉ cần viết một ngôn ngữ. Bản {language} sẽ được dịch tự động khi bạn lưu.",
+    "section": "Bản dịch {language}",
+    "pending": "Sẽ được tạo tự động sau khi lưu",
+    "disabled": "Thêm GEMINI_API_KEY để dịch tự động",
+    "hint": "Bản dịch máy của các trường phía trên. Sửa bất kỳ trường nào để chỉnh lại; bản dịch đã chỉnh sẽ được giữ nguyên kể cả khi bạn sửa bản gốc.",
+    "auto": "Tự động",
+    "manual": "Đã chỉnh",
+    "stale": "Bản gốc đã đổi - cần xem lại",
+    "placeholder": "Chưa có bản dịch",
+    "retranslate": "Dịch lại từ đầu (ghi đè bản đã chỉnh)",
+    "lang_en": "tiếng Anh",
+    "lang_vi": "tiếng Việt",
+    "translateAll": "Dịch toàn bộ nội dung công khai",
+    "translateAllHint": "Tạo hoặc cập nhật bản dịch cho hồ sơ, các mục công khai và bài blog. Bản dịch đã chỉnh tay được giữ nguyên.",
+    "translateAllRunning": "Đang dịch…",
+    "translateAllDone": "Đã dịch {count} trường.",
+    "translateAllNothing": "Mọi thứ đã được dịch.",
+    "translateAllFailed": "Một số bản dịch bị lỗi. Thử lại sau một phút (giới hạn gói miễn phí)."
   }
 }

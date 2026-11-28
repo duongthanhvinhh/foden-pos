@@ -1,12 +1,18 @@
 import "server-only";
-import { GoogleGenAI, type Content, type Part } from "@google/genai";
+import { GoogleGenAI, type Content, type GenerateContentParameters, type GenerateContentResponse, type Part } from "@google/genai";
 import type { z } from "zod";
 import { ExternalServiceError } from "@/core/errors";
 import type { LanguageModel } from "@/modules/ai/domain/ai";
 import { createLogger } from "@/infrastructure/logger";
+import { isModelUnavailableError, isTransientGeminiError } from "./transient";
 
 const log = createLogger("gemini");
 const MAX_TOOL_ROUNDS = 5;
+/** Waits before each retry of the primary model on transient errors. */
+const RETRY_DELAYS_MS = [1_000, 3_000];
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 
 /** Gemini adapter for the LanguageModel port (function calling + JSON mode). */
 export class GeminiLanguageModel implements LanguageModel {
@@ -15,8 +21,40 @@ export class GeminiLanguageModel implements LanguageModel {
   constructor(
     apiKey: string,
     private readonly model: string,
+    /** Used once when the primary model is still overloaded after retries. */
+    private readonly fallbackModel?: string,
   ) {
-    this.client = new GoogleGenAI({ apiKey });
+    // v1beta serves the "-latest" model aliases (v1 does not).
+    this.client = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
+  }
+
+  /** generateContent with retry + backoff on transient errors, then one attempt on the fallback model. */
+  private async generate(request: Omit<GenerateContentParameters, "model">): Promise<GenerateContentResponse> {
+    const attempts: { model: string; delay: number }[] = [
+      { model: this.model, delay: 0 },
+      ...RETRY_DELAYS_MS.map((delay) => ({ model: this.model, delay })),
+      ...(this.fallbackModel && this.fallbackModel !== this.model ? [{ model: this.fallbackModel, delay: 0 }] : []),
+    ];
+    let lastError: unknown;
+    let skipPrimary = false;
+    for (const [i, attempt] of attempts.entries()) {
+      if (skipPrimary && attempt.model === this.model) continue;
+      if (attempt.delay) await sleep(attempt.delay);
+      try {
+        return await this.client.models.generateContent({ ...request, model: attempt.model });
+      } catch (error) {
+        lastError = error;
+        if (isModelUnavailableError(error)) {
+          // Retired/unknown model: retrying cannot help, go straight to the fallback model.
+          log.warn("Gemini model unavailable, using fallback", { model: attempt.model });
+          skipPrimary = true;
+          continue;
+        }
+        if (!isTransientGeminiError(error)) throw error;
+        log.warn("transient Gemini error, retrying", { model: attempt.model, attempt: i + 1, of: attempts.length });
+      }
+    }
+    throw lastError;
   }
 
   async chatWithTools(params: Parameters<LanguageModel["chatWithTools"]>[0]) {
@@ -32,8 +70,7 @@ export class GeminiLanguageModel implements LanguageModel {
 
     try {
       for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
-        const response = await this.client.models.generateContent({
-          model: this.model,
+        const response = await this.generate({
           contents,
           config: { systemInstruction: params.system, temperature: 0.4, tools: [{ functionDeclarations }] },
         });
@@ -71,8 +108,7 @@ export class GeminiLanguageModel implements LanguageModel {
 
   async generateJson<T>(params: { system: string; prompt: string; schema: z.ZodType<T>; jsonSchema: object }): Promise<T> {
     try {
-      const response = await this.client.models.generateContent({
-        model: this.model,
+      const response = await this.generate({
         contents: [{ role: "user", parts: [{ text: params.prompt }] }],
         config: {
           systemInstruction: params.system,

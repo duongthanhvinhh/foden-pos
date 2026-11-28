@@ -93,7 +93,7 @@ Full DDL: `supabase/migrations/*.sql`. Conventions:
 - Public-facing tables carry `is_public boolean`.
 - `users` in the requirements maps to Supabase-managed `auth.users`; `profiles` is its 1:1 public extension, created by the `handle_new_user()` trigger together with `settings`, default note categories, sports and habits.
 
-Tables: `profiles, educations, languages, certificates, achievements, social_links, timeline_events, interest_areas, focus_areas, goals, goal_progress, events, blog_categories, blogs, blog_images, note_categories, notes, habits, habit_logs, learning_tracks, learning_subjects, learning_logs, books, book_notes, sports, sport_metrics, sport_sessions, ai_conversations, ai_messages, ai_insights, analytics, settings, contact_messages`.
+Tables: `content_translations, profiles, educations, languages, certificates, achievements, social_links, timeline_events, interest_areas, focus_areas, goals, goal_progress, events, blog_categories, blogs, blog_images, note_categories, notes, habits, habit_logs, learning_tracks, learning_subjects, learning_logs, books, book_notes, sports, sport_metrics, sport_sessions, ai_conversations, ai_messages, ai_insights, analytics, settings, contact_messages`.
 
 Dynamic sport metrics: `sport_metrics` holds per-sport metric **definitions** (`key, label, unit, data_type`). A session stores values in `sport_sessions.metrics jsonb` keyed by `key`. The application validates values against the definitions, so users can add custom metrics without schema changes.
 
@@ -434,14 +434,19 @@ GitHub Actions (`.github/workflows/ci.yml`, on push and pull request):
 - `/api/health` for an external uptime monitor (e.g. UptimeRobot free).
 - Supabase dashboard for slow queries; Gemini usage tracked via `ai_messages` token counts.
 
-## 25. Internationalisation (EN / VI)
+## 25. Internationalisation (EN / VI) - write once, translate automatically
 
-- `next-intl` with `localePrefix: "as-needed"`: English at `/`, Vietnamese at `/vi`. Locale detection from `Accept-Language` and the `NEXT_LOCALE` cookie.
-- UI strings live in `src/messages/{en,vi}.json`; Server Components use `getTranslations`, client islands `useTranslations`.
-- Owner-authored public content is bilingual at column level: `tagline/tagline_vi`, `bio/bio_vi`, `career_summary/career_summary_vi`, and `title/title_vi`, `description/description_vi` on `interest_areas`, `focus_areas`, `timeline_events`. The domain helper `localized(entity, field, locale)` falls back to English when the Vietnamese value is empty.
-- Blog posts are single-language (`blogs.locale`); listings filter by the active locale and fall back to all posts when none exist.
-- SEO: `alternates.languages` (hreflang) on every public page, sitemap entries per locale, `<html lang>` set from the route.
-- Dates and numbers formatted with `Intl` via next-intl `useFormatter`.
+- **Routing:** `next-intl` with `localePrefix: "as-needed"`: English at `/`, Vietnamese at `/vi`; locale from `Accept-Language` / `NEXT_LOCALE` cookie.
+- **UI strings:** `src/messages/en.json` is the source of truth. `vi.json` is merged on top of it at request time, so a key missing in Vietnamese shows the English text instead of the raw key. `npm run i18n:translate` fills missing Vietnamese keys with Gemini; `npm run i18n:check` lists missing keys.
+- **Public content is written once.** Each translatable entity records the language it was written in (`content_locale`, `blogs.locale`). The other language is stored in `content_translations` (one row per entity/field/target locale) with `source = auto | manual` and a `source_hash` of the text it was made from.
+  - On save, the Server Action stores the entity, then `after()` runs `TranslationService.sync`: hand edits from the form (`tr.<field>` inputs) are stored as `manual`; fields without an up-to-date translation are sent to Gemini in batched calls (free-tier friendly); `manual` rows are never overwritten (they are flagged when the original changes); a translation failure never fails the save.
+  - Translated fields: profile headline, bio, career summary; interest areas, focus areas, timeline events, achievements (title, description); education (degree, field, description); blog posts (title, excerpt, content HTML, SEO title/description). The tagline (slogan) is intentionally never translated. Private data (goals, notes, calendar, habits, reading, sports, AI chats) is never translated or sent to Gemini.
+  - Reading: the public read models (`PortfolioQuery`, `SupabasePublicBlogReader`) localise entities for the visitor's locale, falling back to the original text. Anonymous visitors can read only rows with `is_public = true`, which mirrors the visibility/publication of the source entity (drafts and private items stay private).
+  - Translated HTML (machine or manual) is sanitised on write, like the original, and again on render.
+  - Translations are deleted with their entity (trigger `delete_content_translations`).
+- **Blog SEO:** every post is served at `/blog/<slug>` and `/vi/blog/<slug>`; each page has its own canonical URL, `hreflang` alternates (`x-default` = original language), `lang` on the article, and a visible "Automatically translated from …" note with a link to the original.
+- **Gemini models:** `GEMINI_TRANSLATION_MODEL` (default `gemini-flash-lite-latest`: fast, highly available, larger free quota) for translation; `GEMINI_MODEL` (default `gemini-flash-latest`) for the assistant and insights. Aliases avoid breakage when Google retires versions. The adapter retries 429/500/503 with backoff and falls back to the other model on overload or a retired model (404).
+- **Backfill:** Dashboard → Settings → "Translate all public content" translates existing content (manual edits kept).
 
 ## 24. Roadmap
 
