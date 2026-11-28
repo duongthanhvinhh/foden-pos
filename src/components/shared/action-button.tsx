@@ -1,12 +1,12 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
 import type { ActionState } from "@/core/action-state";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useRouter } from "@/i18n/navigation";
+import { getPathname, useRouter } from "@/i18n/navigation";
 import { useCommitWatchdog } from "./use-commit-watchdog";
 
 type BoundAction = () => Promise<ActionState>;
@@ -54,6 +54,7 @@ export function ConfirmButton({
   redirectTo?: string;
 } & Omit<ButtonProps, "onClick">) {
   const t = useTranslations("common");
+  const locale = useLocale();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
@@ -82,8 +83,11 @@ export function ConfirmButton({
                   report(state);
                   if (state.status === "success") {
                     setOpen(false);
-                    if (redirectTo) router.replace(redirectTo);
-                    else arm();
+                    if (redirectTo) {
+                      router.replace(redirectTo);
+                      // If the soft navigation never commits, load the target page directly.
+                      arm(undefined, getPathname({ href: redirectTo, locale }));
+                    } else arm();
                   }
                 })
               }

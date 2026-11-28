@@ -6,14 +6,16 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Markdown } from "@/components/shared/markdown";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
-import { useRouter } from "@/i18n/navigation";
+import { getPathname } from "@/i18n/navigation";
+import { conversationTitle } from "../domain/ai";
+import { announceConversation } from "./conversation-list";
+import { conversationPath } from "./paths";
 
 type Message = { id: string; role: "user" | "model"; content: string };
 
 export function Chat({ conversationId, initialMessages, aiConfigured }: { conversationId?: string; initialMessages: Message[]; aiConfigured: boolean }) {
   const t = useTranslations("ai");
   const locale = useLocale();
-  const router = useRouter();
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
@@ -45,7 +47,10 @@ export function Chat({ conversationId, initialMessages, aiConfigured }: { conver
       setMessages((m) => [...m, { id: crypto.randomUUID(), role: "model", content: body.reply! }]);
       if (!currentId && body.conversationId) {
         setCurrentId(body.conversationId);
-        router.replace({ pathname: "/dashboard/assistant", query: { c: body.conversationId } });
+        // Give the new conversation its URL and sidebar entry without a client navigation or
+        // router.refresh() (see assistant-view.tsx for why those are avoided on assistant pages).
+        window.history.replaceState(null, "", getPathname({ href: conversationPath(body.conversationId), locale }));
+        announceConversation({ id: body.conversationId, title: conversationTitle(message) });
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : t("error"));

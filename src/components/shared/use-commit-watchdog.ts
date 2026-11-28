@@ -14,7 +14,8 @@ const FLASH_KEY = "pos:flash";
  * Usage: call `arm()` right after a mutation succeeds, inside the transition whose `pending`
  * flag is passed in. If the transition commits, `pending` turns false and the timer is cleared.
  * If it is still pending after `timeoutMs`, the page reloads (showing `flash` afterwards),
- * which always renders the fresh server state.
+ * which always renders the fresh server state. Pass `href` when the transition was a
+ * navigation: the browser then loads that URL instead of reloading the current one.
  */
 export function useCommitWatchdog(pending: boolean, timeoutMs = 2000) {
   const timer = useRef<number | null>(null);
@@ -33,7 +34,7 @@ export function useCommitWatchdog(pending: boolean, timeoutMs = 2000) {
   useEffect(() => clear, [clear]);
 
   return useCallback(
-    (flash?: string) => {
+    (flash?: string, href?: string) => {
       clear();
       timer.current = window.setTimeout(() => {
         try {
@@ -41,7 +42,8 @@ export function useCommitWatchdog(pending: boolean, timeoutMs = 2000) {
         } catch {
           // storage unavailable (private mode): reload without the message
         }
-        window.location.reload();
+        if (href) window.location.assign(href);
+        else window.location.reload();
       }, timeoutMs);
     },
     [clear, timeoutMs],
