@@ -7,7 +7,7 @@ import { errorResponse } from "@/infrastructure/http/route";
 import { insightKinds } from "@/modules/ai/domain/ai";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const schema = z.object({ kind: z.enum(insightKinds), locale: z.enum(["en", "vi"]).default("en") });
 

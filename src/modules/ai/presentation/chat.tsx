@@ -21,7 +21,11 @@ export function Chat({ conversationId, initialMessages, aiConfigured }: { conver
   const [currentId, setCurrentId] = useState(conversationId);
   const bottom = useRef<HTMLDivElement>(null);
 
-  useEffect(() => bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [messages, pending]);
+  // Block body on purpose: newer browsers return a Promise from scrollIntoView, and React would
+  // treat any returned value as the effect's cleanup function ("destroy is not a function").
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, pending]);
 
   async function send(text: string) {
     const message = text.trim();

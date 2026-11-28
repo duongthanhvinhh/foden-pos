@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isModelUnavailableError, isTransientGeminiError } from "./transient";
+import { isModelUnavailableError, isSlowModelError, isTransientGeminiError } from "./transient";
 
 describe("isTransientGeminiError", () => {
   it("retries overload, rate limits and server errors", () => {
@@ -13,6 +13,21 @@ describe("isTransientGeminiError", () => {
     expect(isTransientGeminiError({ status: 400 })).toBe(false);
     expect(isTransientGeminiError(new Error('{"error":{"code":404,"message":"model no longer available"}}'))).toBe(false);
     expect(isTransientGeminiError(null)).toBe(false);
+  });
+});
+
+describe("isSlowModelError", () => {
+  it("detects deadline and timeout errors", () => {
+    expect(isSlowModelError({ status: 504 })).toBe(true);
+    expect(isSlowModelError(new Error('{"error":{"code":504,"message":"Deadline expired","status":"DEADLINE_EXCEEDED"}}'))).toBe(true);
+    const abort = new Error("This operation was aborted");
+    abort.name = "AbortError";
+    expect(isSlowModelError(abort)).toBe(true);
+  });
+  it("ignores overload and permanent errors", () => {
+    expect(isSlowModelError({ status: 503 })).toBe(false);
+    expect(isSlowModelError({ status: 400 })).toBe(false);
+    expect(isSlowModelError(new Error("invalid argument"))).toBe(false);
   });
 });
 

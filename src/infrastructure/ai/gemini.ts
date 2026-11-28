@@ -4,15 +4,23 @@ import type { z } from "zod";
 import { ExternalServiceError } from "@/core/errors";
 import type { LanguageModel } from "@/modules/ai/domain/ai";
 import { createLogger } from "@/infrastructure/logger";
-import { isModelUnavailableError, isTransientGeminiError } from "./transient";
+import { isModelUnavailableError, isSlowModelError, isTransientGeminiError } from "./transient";
 
 const log = createLogger("gemini");
 const MAX_TOOL_ROUNDS = 5;
 /** Waits before each retry of the primary model on transient errors. */
 const RETRY_DELAYS_MS = [1_000, 3_000];
+/** Per-call deadline, so a stalled model fails fast instead of eating the route's whole time budget. */
+const PRIMARY_TIMEOUT_MS = 15_000;
+const FALLBACK_TIMEOUT_MS = 20_000;
+/** A model that timed out or is unavailable is skipped for this long (per server instance). */
+const COOLDOWN_MS = 5 * 60_000;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Circuit breaker shared by all requests on this instance: model -> time it may be tried again. */
+const cooldownUntil = new Map<string, number>();
+const coolingDown = (model: string) => (cooldownUntil.get(model) ?? 0) > Date.now();
 
 /** Gemini adapter for the LanguageModel port (function calling + JSON mode). */
 export class GeminiLanguageModel implements LanguageModel {
@@ -28,12 +36,19 @@ export class GeminiLanguageModel implements LanguageModel {
     this.client = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
   }
 
-  /** generateContent with retry + backoff on transient errors, then one attempt on the fallback model. */
+  /**
+   * generateContent with a per-call timeout and retry + backoff on transient errors (429/500/503).
+   * A slow (504/timeout) or unavailable (404) model is not retried: we switch to the fallback model
+   * and skip the failing one for COOLDOWN_MS, so later requests don't wait on it again.
+   */
   private async generate(request: Omit<GenerateContentParameters, "model">): Promise<GenerateContentResponse> {
-    const attempts: { model: string; delay: number }[] = [
-      { model: this.model, delay: 0 },
-      ...RETRY_DELAYS_MS.map((delay) => ({ model: this.model, delay })),
-      ...(this.fallbackModel && this.fallbackModel !== this.model ? [{ model: this.fallbackModel, delay: 0 }] : []),
+    const fallback = this.fallbackModel && this.fallbackModel !== this.model ? this.fallbackModel : undefined;
+    const primaryUsable = !fallback || !coolingDown(this.model);
+    const attempts: { model: string; delay: number; timeout: number }[] = [
+      ...(primaryUsable
+        ? [0, ...RETRY_DELAYS_MS].map((delay) => ({ model: this.model, delay, timeout: fallback ? PRIMARY_TIMEOUT_MS : FALLBACK_TIMEOUT_MS }))
+        : []),
+      ...(fallback ? [{ model: fallback, delay: 0, timeout: FALLBACK_TIMEOUT_MS }] : []),
     ];
     let lastError: unknown;
     let skipPrimary = false;
@@ -41,12 +56,16 @@ export class GeminiLanguageModel implements LanguageModel {
       if (skipPrimary && attempt.model === this.model) continue;
       if (attempt.delay) await sleep(attempt.delay);
       try {
-        return await this.client.models.generateContent({ ...request, model: attempt.model });
+        return await this.client.models.generateContent({
+          ...request,
+          model: attempt.model,
+          config: { ...request.config, httpOptions: { ...request.config?.httpOptions, timeout: attempt.timeout } },
+        });
       } catch (error) {
         lastError = error;
-        if (isModelUnavailableError(error)) {
-          // Retired/unknown model: retrying cannot help, go straight to the fallback model.
-          log.warn("Gemini model unavailable, using fallback", { model: attempt.model });
+        if (isModelUnavailableError(error) || isSlowModelError(error)) {
+          log.warn("Gemini model unavailable or too slow, switching model", { model: attempt.model, error: String(error).slice(0, 200) });
+          cooldownUntil.set(attempt.model, Date.now() + COOLDOWN_MS);
           skipPrimary = true;
           continue;
         }
