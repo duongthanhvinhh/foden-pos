@@ -110,12 +110,15 @@
     "allPosts": "Xem tất cả",
     "viewAvatar": "Xem ảnh đại diện của {name}",
     "avatarDescription": "Ảnh gốc đầy đủ của {name}.",
-    "closeAvatar": "Đóng"
+    "closeAvatar": "Đóng",
+    "focusNow": "Hiện tại",
+    "focusNext": "Tiếp theo",
+    "focusOngoing": "Liên tục"
   },
   "contact": {
     "subject": "Chủ đề",
     "message": "Nội dung",
-    "anonymousHint": "Tin nhắn được gửi ẩn danh: tôi không nhận tên hay email của bạn.",
+    "anonymousHint": "Tin nhắn được gửi ẩn danh.",
     "send": "Gửi tin nhắn",
     "sending": "Đang gửi…",
     "sent": "Cảm ơn bạn! Tin nhắn đã được gửi.",
@@ -454,7 +457,20 @@
     "avatarSaved": "Đã cập nhật ảnh đại diện.",
     "avatarFailed": "Không tải được ảnh lên.",
     "avatarNotImage": "Vui lòng chọn một tệp ảnh.",
-    "avatarTooLarge": "Ảnh lớn hơn {mb} MB."
+    "avatarTooLarge": "Ảnh lớn hơn {mb} MB.",
+    "focusKind": "Kiểu",
+    "focusKindTarget": "Có đích",
+    "focusKindOngoing": "Liên tục",
+    "focusKindTargetHint": "Có điểm kết thúc đo được (IELTS 7.5, 12 môn, 24 cuốn sách) → hiện thanh tiến độ.",
+    "focusKindOngoingHint": "Làm liên tục, không có điểm kết thúc (sự nghiệp, sức khỏe) → hiện \"Hiện tại → Mốc tiếp theo\", không có %.",
+    "focusNow": "Hiện tại",
+    "focusNowTargetHint": "Mức hiện tại, ví dụ \"6.5\", \"4/12 môn\", \"HSK 2\".",
+    "focusNowOngoingHint": "Bạn đang làm gì, ví dụ \"Software Engineer, dẫn dắt mảng automation\".",
+    "focusGoal": "Mục tiêu",
+    "focusGoalHint": "Đích cần đạt, ví dụ \"7.5\", \"Tốt nghiệp\", \"HSK 4\".",
+    "focusNext": "Mốc tiếp theo",
+    "focusNextHint": "Bước kế tiếp hướng tới, ví dụ \"Senior / Tech Lead (2027)\".",
+    "focusProgressHint": "Đã đi được bao nhiêu phần trăm chặng đường từ lúc bắt đầu tới mục tiêu."
   },
   "translation": {
     "writtenIn": "Viết bằng",

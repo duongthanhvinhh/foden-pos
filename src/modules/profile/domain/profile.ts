@@ -196,17 +196,51 @@ export const interestAreaInputSchema = z.object({
   ...sortAndVisibilityInput,
 });
 
+/**
+ * `target`: a finite goal (IELTS 6.5 → 7.5, 4/12 courses), shown with a progress bar.
+ * `ongoing`: continuous work with no end (career, health), shown as "now → next milestone":
+ * a percentage would not mean anything there.
+ */
+export const focusKinds = ["target", "ongoing"] as const;
+export type FocusKind = (typeof focusKinds)[number];
+
 export const focusAreaSchema = z.object({
   ...entityBase,
+  // Defaults keep rows readable before migration 0012 adds the columns.
+  kind: z.enum(focusKinds).default("target"),
+  /** target: where you are ("6.5", "4/12 courses"); ongoing: what you do now. */
+  currentLabel: z.string().default(""),
+  /** target: the goal ("7.5", "12 courses"); ongoing: the next milestone. */
+  targetLabel: z.string().default(""),
   progress: z.number().int(),
   ...translatableEntity,
   ...sortAndVisibility,
 });
-export const focusAreaInputSchema = z.object({
-  progress: fd.int(0, 100),
-  ...translatableInput,
-  ...sortAndVisibilityInput,
-});
+export const focusAreaInputSchema = z
+  .object({
+    kind: z.enum(focusKinds).default("target"),
+    currentLabel: fd.textOrEmpty(200),
+    targetLabel: fd.textOrEmpty(200),
+    // Only meaningful for `target`; an ongoing area stores 0.
+    progress: fd.optionalInt(0, 100),
+    ...translatableInput,
+    ...sortAndVisibilityInput,
+  })
+  .superRefine((v, ctx) => {
+    if (v.kind === "target" && v.progress === null) ctx.addIssue({ code: "custom", path: ["progress"], message: "Required for a goal with a target" });
+    if (v.kind === "ongoing" && !v.currentLabel) ctx.addIssue({ code: "custom", path: ["currentLabel"], message: "Describe what you are doing now" });
+  })
+  .transform((v) => ({ ...v, progress: v.kind === "target" ? (v.progress ?? 0) : 0 }));
+
+export type FocusView =
+  | { kind: "target"; progress: number; from: string; to: string }
+  | { kind: "ongoing"; now: string; next: string };
+
+/** How a focus area is presented: a measurable bar, or "now → next milestone". */
+export function focusView(area: Pick<FocusArea, "kind" | "progress" | "currentLabel" | "targetLabel">): FocusView {
+  if (area.kind === "ongoing") return { kind: "ongoing", now: area.currentLabel.trim(), next: area.targetLabel.trim() };
+  return { kind: "target", progress: Math.min(100, Math.max(0, Math.round(area.progress))), from: area.currentLabel.trim(), to: area.targetLabel.trim() };
+}
 
 export type Education = z.infer<typeof educationSchema>;
 export type Language = z.infer<typeof languageSchema>;
@@ -215,7 +249,7 @@ export type Achievement = z.infer<typeof achievementSchema>;
 export type SocialLink = z.infer<typeof socialLinkSchema>;
 export type TimelineEvent = z.infer<typeof timelineEventSchema>;
 export type InterestArea = z.infer<typeof interestAreaSchema>;
-export type FocusArea = z.infer<typeof focusAreaSchema>;
+export type FocusArea = z.output<typeof focusAreaSchema>;
 
 /** Registry of profile collections: one generic CRUD flow serves all of them. */
 export const profileCollections = {

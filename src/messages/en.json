@@ -110,7 +110,10 @@
     "allPosts": "All posts",
     "viewAvatar": "View {name}'s profile photo",
     "avatarDescription": "{name}'s full, uncropped photo.",
-    "closeAvatar": "Close"
+    "closeAvatar": "Close",
+    "focusNow": "Now",
+    "focusNext": "Next",
+    "focusOngoing": "Ongoing"
   },
   "contact": {
     "subject": "Subject",
@@ -454,7 +457,20 @@
     "avatarSaved": "Profile photo updated.",
     "avatarFailed": "Could not upload the photo.",
     "avatarNotImage": "Please choose an image file.",
-    "avatarTooLarge": "The image is larger than {mb} MB."
+    "avatarTooLarge": "The image is larger than {mb} MB.",
+    "focusKind": "Kind",
+    "focusKindTarget": "Target",
+    "focusKindOngoing": "Ongoing",
+    "focusKindTargetHint": "Has a measurable end (IELTS 7.5, 12 courses, 24 books) → shown with a progress bar.",
+    "focusKindOngoingHint": "Continuous work with no end (career, health) → shown as \"Now → Next milestone\", no percentage.",
+    "focusNow": "Now",
+    "focusNowTargetHint": "Current level, e.g. \"6.5\", \"4/12 courses\", \"HSK 2\".",
+    "focusNowOngoingHint": "What you are doing now, e.g. \"Software Engineer, leading test automation\".",
+    "focusGoal": "Target",
+    "focusGoalHint": "What you aim for, e.g. \"7.5\", \"Graduate\", \"HSK 4\".",
+    "focusNext": "Next milestone",
+    "focusNextHint": "The next step you are working towards, e.g. \"Senior / Tech Lead (2027)\".",
+    "focusProgressHint": "How far along you are from where you started to the target."
   },
   "translation": {
     "writtenIn": "Written in",

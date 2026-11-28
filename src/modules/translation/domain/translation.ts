@@ -19,7 +19,7 @@ export const otherLocale = (locale: ContentLocale): ContentLocale => (locale ===
 export const translatableFields = {
   profile: ["headline", "bio", "careerSummary"],
   interest_area: ["title", "description"],
-  focus_area: ["title", "description"],
+  focus_area: ["title", "description", "currentLabel", "targetLabel"],
   timeline_event: ["title", "description"],
   education: ["degree", "field", "description"],
   achievement: ["title", "description"],

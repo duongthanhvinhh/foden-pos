@@ -2,6 +2,7 @@
 
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { ConfirmButton } from "@/components/shared/action-button";
 import { Field, FieldGrid } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
@@ -21,6 +22,13 @@ export interface FieldConfig {
   required?: boolean;
   full?: boolean;
   defaultValue?: string | number | boolean;
+  hint?: string;
+  /**
+   * Adapts the field to the current value of another (select) field in the same form:
+   * `show` lists the values for which it is visible; `labels` / `hints` override per value.
+   * Hidden fields stay in the DOM so their values still submit.
+   */
+  dependsOn?: { field: string; show?: string[]; labels?: Record<string, string>; hints?: Record<string, string> };
 }
 
 type Item = { id: string } & Record<string, unknown>;
@@ -49,30 +57,7 @@ export function CollectionManager({
   const t = useTranslations("common");
   const tp = useTranslations("profile");
 
-  const form = (item?: Item) => (
-    <FieldGrid>
-      {fields.map((f) => (
-        <Field
-          key={f.name}
-          name={f.name}
-          label={f.label}
-          type={f.type}
-          options={f.options}
-          required={f.required}
-          className={f.full || f.type === "textarea" ? "sm:col-span-2" : undefined}
-          defaultValue={(item?.[f.name] as string | number | boolean | null | undefined) ?? f.defaultValue}
-        />
-      ))}
-      {translation ? (
-        <TranslationFields
-          fields={translation.fields}
-          contentLocale={item?.contentLocale as "en" | "vi" | undefined}
-          views={item ? translation.views[item.id] : undefined}
-          aiEnabled={aiEnabled}
-        />
-      ) : null}
-    </FieldGrid>
-  );
+  const form = (item?: Item) => <CollectionForm fields={fields} item={item} translation={translation} aiEnabled={aiEnabled} />;
 
   return (
     <div className="flex flex-col gap-3">
@@ -127,6 +112,67 @@ export function CollectionManager({
           ))}
         </Card>
       )}
+    </div>
+  );
+}
+
+function initialValue(f: FieldConfig, item?: Item): string {
+  const v = item?.[f.name] ?? f.defaultValue ?? f.options?.[0]?.value ?? "";
+  return String(v);
+}
+
+function CollectionForm({
+  fields,
+  item,
+  translation,
+  aiEnabled,
+}: {
+  fields: FieldConfig[];
+  item?: Item;
+  translation?: { fields: TranslatedFieldConfig[]; views: Record<string, Record<string, TranslationView>> };
+  aiEnabled: boolean;
+}) {
+  // Values of the fields others depend on (e.g. `kind`), tracked so dependent fields update live.
+  const watched = [...new Set(fields.flatMap((f) => (f.dependsOn ? [f.dependsOn.field] : [])))];
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(watched.map((name) => [name, initialValue(fields.find((f) => f.name === name)!, item)])),
+  );
+
+  return (
+    <div
+      className="contents"
+      onChange={(e) => {
+        const target = e.target as HTMLInputElement | HTMLSelectElement;
+        if (watched.includes(target.name)) setValues((v) => ({ ...v, [target.name]: target.value }));
+      }}
+    >
+      <FieldGrid>
+        {fields.map((f) => {
+          const current = f.dependsOn ? values[f.dependsOn.field] ?? "" : "";
+          const hidden = f.dependsOn?.show ? !f.dependsOn.show.includes(current) : false;
+          return (
+            <Field
+              key={f.name}
+              name={f.name}
+              label={f.dependsOn?.labels?.[current] ?? f.label}
+              hint={f.dependsOn?.hints?.[current] ?? f.hint}
+              type={f.type}
+              options={f.options}
+              required={f.required && !hidden}
+              className={[f.full || f.type === "textarea" ? "sm:col-span-2" : "", hidden ? "hidden" : ""].join(" ").trim() || undefined}
+              defaultValue={(item?.[f.name] as string | number | boolean | null | undefined) ?? f.defaultValue}
+            />
+          );
+        })}
+        {translation ? (
+          <TranslationFields
+            fields={translation.fields}
+            contentLocale={item?.contentLocale as "en" | "vi" | undefined}
+            views={item ? translation.views[item.id] : undefined}
+            aiEnabled={aiEnabled}
+          />
+        ) : null}
+      </FieldGrid>
     </div>
   );
 }

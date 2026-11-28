@@ -42,12 +42,13 @@ begin
     (v_uid, '🏅', 'Sports & Well-being', 'Staying active through sports while building discipline, resilience and maintaining a healthy lifestyle.', 5),
     (v_uid, '🚀', 'Building Better Systems', 'Creating systems that improve productivity, learning and long-term personal growth.', 6);
 
-  insert into public.focus_areas (user_id, title, progress, sort_order) values
-    (v_uid, 'AI Integration', 45, 1),
-    (v_uid, 'Master''s Degree', 30, 2),
-    (v_uid, 'IELTS', 55, 3),
-    (v_uid, 'Chinese', 25, 4),
-    (v_uid, 'Career Growth', 60, 5),
-    (v_uid, 'Sports & Health', 50, 6),
-    (v_uid, 'Reading', 40, 7);
+  -- target: finite goal with a progress bar; ongoing: "now -> next milestone", no percentage.
+  insert into public.focus_areas (user_id, title, kind, current_label, target_label, progress, sort_order) values
+    (v_uid, 'AI Integration', 'ongoing', 'Bringing AI into everyday engineering work', 'Ship an internal AI tool', 0, 1),
+    (v_uid, 'Master''s Degree', 'target', 'Year 1', 'Graduate', 30, 2),
+    (v_uid, 'IELTS', 'target', '6.5', '7.5', 55, 3),
+    (v_uid, 'Chinese', 'target', 'HSK 2', 'HSK 4', 25, 4),
+    (v_uid, 'Career Growth', 'ongoing', 'Software Engineer', 'Senior / Tech Lead', 0, 5),
+    (v_uid, 'Sports & Health', 'ongoing', 'Training 3 times a week', 'Keep it up for 6 months', 0, 6),
+    (v_uid, 'Reading', 'target', '10 books', '24 books this year', 40, 7);
 end $$;

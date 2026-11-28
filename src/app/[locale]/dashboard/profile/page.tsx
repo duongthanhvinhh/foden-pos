@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PersistentTabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getAppContainer } from "@/infrastructure/container";
 import { deleteMessage, markMessageRead } from "@/modules/contact/presentation/actions";
-import { socialPlatforms } from "@/modules/profile/domain/profile";
+import { focusView, socialPlatforms } from "@/modules/profile/domain/profile";
 import { saveProfile } from "@/modules/profile/presentation/actions";
 import { AssetUploads } from "@/modules/profile/presentation/asset-uploads";
 import { CollectionManager, type FieldConfig } from "@/modules/profile/presentation/collection-manager";
@@ -46,7 +46,7 @@ export default async function ProfilePage() {
     translations.views("achievement", collections.achievements, ["title", "description"], byLocale),
     translations.views("timeline_event", collections.timelineEvents, ["title", "description"], byLocale),
     translations.views("interest_area", collections.interestAreas, ["title", "description"], byLocale),
-    translations.views("focus_area", collections.focusAreas, ["title", "description"], byLocale),
+    translations.views("focus_area", collections.focusAreas, ["title", "description", "currentLabel", "targetLabel"], byLocale),
   ]);
 
   const config = {
@@ -121,13 +121,62 @@ export default async function ProfilePage() {
     },
     focusAreas: {
       primary: "title",
-      secondary: ["progress"],
-      fields: [{ name: "progress", label: `${c("progress")} %`, type: "number", required: true, defaultValue: 0 }, ...textFields, ...visibility],
-      translation: { fields: titleDescription, views: focusViews },
+      secondary: ["summary"],
+      // List line: "Có đích · 6.5 → 7.5 · 55%" or "Liên tục · Software Engineer → Tech Lead".
+      items: collections.focusAreas.map((a) => {
+        const v = focusView(a);
+        const arrow = (from: string, to: string) => [from, to].filter(Boolean).join(" → ");
+        const summary = v.kind === "target" ? [t("focusKindTarget"), arrow(v.from, v.to), `${v.progress}%`] : [t("focusKindOngoing"), arrow(v.now, v.next)];
+        return { ...a, summary: summary.filter(Boolean).join(" · ") };
+      }),
+      fields: [
+        { name: "title", label: c("title"), required: true },
+        {
+          name: "kind",
+          label: t("focusKind"),
+          type: "select",
+          defaultValue: "target",
+          options: [
+            { value: "target", label: t("focusKindTarget") },
+            { value: "ongoing", label: t("focusKindOngoing") },
+          ],
+          dependsOn: { field: "kind", hints: { target: t("focusKindTargetHint"), ongoing: t("focusKindOngoingHint") } },
+        },
+        {
+          name: "currentLabel",
+          label: t("focusNow"),
+          dependsOn: { field: "kind", hints: { target: t("focusNowTargetHint"), ongoing: t("focusNowOngoingHint") } },
+        },
+        {
+          name: "targetLabel",
+          label: t("focusGoal"),
+          dependsOn: { field: "kind", labels: { target: t("focusGoal"), ongoing: t("focusNext") }, hints: { target: t("focusGoalHint"), ongoing: t("focusNextHint") } },
+        },
+        {
+          name: "progress",
+          label: `${c("progress")} %`,
+          type: "number",
+          required: true,
+          defaultValue: 0,
+          hint: t("focusProgressHint"),
+          dependsOn: { field: "kind", show: ["target"] },
+        },
+        { name: "description", label: c("description"), type: "textarea" },
+        ...visibility,
+      ],
+      translation: {
+        fields: [
+          { name: "title", label: c("title") },
+          { name: "currentLabel", label: t("focusNow") },
+          { name: "targetLabel", label: `${t("focusGoal")} / ${t("focusNext")}` },
+          { name: "description", label: c("description"), type: "textarea" },
+        ] as TranslatedFieldConfig[],
+        views: focusViews,
+      },
     },
   } satisfies Record<
     keyof typeof collections,
-    { primary: string; secondary: string[]; fields: FieldConfig[]; translation?: { fields: TranslatedFieldConfig[]; views: Record<string, Record<string, TranslationView>> } }
+    { primary: string; secondary: string[]; fields: FieldConfig[]; items?: unknown[]; translation?: { fields: TranslatedFieldConfig[]; views: Record<string, Record<string, TranslationView>> } }
   >;
 
   const keys = Object.keys(config) as (keyof typeof config)[];
@@ -197,7 +246,7 @@ export default async function ProfilePage() {
               secondary={config[k].secondary}
               translation={(config[k] as { translation?: { fields: TranslatedFieldConfig[]; views: Record<string, Record<string, TranslationView>> } }).translation}
               aiEnabled={aiEnabled}
-              items={collections[k] as unknown as ({ id: string } & Record<string, unknown>)[]}
+              items={((config[k] as { items?: unknown[] }).items ?? collections[k]) as unknown as ({ id: string } & Record<string, unknown>)[]}
             />
           </TabsContent>
         ))}

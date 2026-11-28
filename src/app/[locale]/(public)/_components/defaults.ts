@@ -19,14 +19,18 @@ const interestAreas: [string, Bi, Bi][] = [
   ["🚀", ["Building Better Systems", "Xây dựng hệ thống tốt hơn"], ["Creating systems that improve productivity, learning and long-term personal growth.", "Tạo ra các hệ thống cải thiện năng suất, việc học và sự phát triển cá nhân dài hạn."]],
 ];
 
-const focusAreas: [Bi, number][] = [
-  [["AI Integration", "Tích hợp AI"], 45],
-  [["Master's Degree", "Thạc sĩ"], 30],
-  [["IELTS", "IELTS"], 55],
-  [["Chinese", "Tiếng Trung"], 25],
-  [["Career Growth", "Phát triển sự nghiệp"], 60],
-  [["Sports & Health", "Thể thao & Sức khỏe"], 50],
-  [["Reading", "Đọc sách"], 40],
+type FocusDefault =
+  | { kind: "target"; title: Bi; progress: number; from: Bi; to: Bi }
+  | { kind: "ongoing"; title: Bi; now: Bi; next: Bi };
+
+const focusAreas: FocusDefault[] = [
+  { kind: "ongoing", title: ["AI Integration", "Tích hợp AI"], now: ["Bringing AI into everyday engineering work", "Đưa AI vào công việc kỹ thuật hằng ngày"], next: ["Ship an internal AI tool", "Ra mắt một công cụ AI nội bộ"] },
+  { kind: "target", title: ["Master's Degree", "Thạc sĩ"], progress: 30, from: ["Year 1", "Năm 1"], to: ["Graduate", "Tốt nghiệp"] },
+  { kind: "target", title: ["IELTS", "IELTS"], progress: 55, from: ["6.5", "6.5"], to: ["7.5", "7.5"] },
+  { kind: "target", title: ["Chinese", "Tiếng Trung"], progress: 25, from: ["HSK 2", "HSK 2"], to: ["HSK 4", "HSK 4"] },
+  { kind: "ongoing", title: ["Career Growth", "Phát triển sự nghiệp"], now: ["Software Engineer", "Kỹ sư phần mềm"], next: ["Senior / Tech Lead", "Senior / Tech Lead"] },
+  { kind: "ongoing", title: ["Sports & Health", "Thể thao & Sức khỏe"], now: ["Training 3 times a week", "Tập 3 buổi mỗi tuần"], next: ["Keep it up for 6 months", "Duy trì liên tục 6 tháng"] },
+  { kind: "target", title: ["Reading", "Đọc sách"], progress: 40, from: ["10 books", "10 cuốn"], to: ["24 books this year", "24 cuốn trong năm"] },
 ];
 
 const timeline: [number, Bi, string][] = [
@@ -43,7 +47,17 @@ export const defaultInterestAreas = (locale: ContentLocale): InterestArea[] =>
   }));
 
 export const defaultFocusAreas = (locale: ContentLocale): FocusArea[] =>
-  focusAreas.map(([title, progress], i) => ({ ...stamp, id: id(20 + i), title: pick(title, locale), description: "", progress, contentLocale: locale }));
+  focusAreas.map((f, i) => ({
+    ...stamp,
+    id: id(20 + i),
+    title: pick(f.title, locale),
+    description: "",
+    contentLocale: locale,
+    kind: f.kind,
+    progress: f.kind === "target" ? f.progress : 0,
+    currentLabel: pick(f.kind === "target" ? f.from : f.now, locale),
+    targetLabel: pick(f.kind === "target" ? f.to : f.next, locale),
+  }));
 
 export const defaultTimeline = (locale: ContentLocale): TimelineEvent[] =>
   timeline.map(([year, title, icon], i) => ({ ...stamp, id: id(40 + i), year, icon, title: pick(title, locale), description: "", contentLocale: locale }));

@@ -13,7 +13,7 @@ import type { BlogPostSummary } from "@/modules/blog/domain/blog";
 import { ContactForm } from "@/modules/contact/presentation/contact-form";
 import { AvatarViewer } from "./avatar-viewer";
 import { trackProgress, type LearningTrack } from "@/modules/learning/domain/learning";
-import { ageOn, type PublicPortfolio, type SocialLink } from "@/modules/profile/domain/profile";
+import { ageOn, focusView, type PublicPortfolio, type SocialLink } from "@/modules/profile/domain/profile";
 
 const DEFAULT_TAGLINE = "An IT guy - only turning on YOLO mode if the situation deserves it.";
 
@@ -200,16 +200,53 @@ export function CurrentFocus({ areas }: { areas: PublicPortfolio["focusAreas"] }
   return (
     <SectionShell id="focus" title={t("focusTitle")} subtitle={t("focusSubtitle")}>
       <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
-        {areas.map((a) => (
-          <Reveal key={a.id}>
-            <div className="flex items-center justify-between text-sm">
-              <span className="font-medium">{a.title}</span>
-              <span className="text-muted-foreground tabular-nums">{a.progress}%</span>
-            </div>
-            <Progress value={a.progress} className="mt-2" label={a.title} />
-            {a.description ? <p className="mt-2 text-sm text-muted-foreground">{a.description}</p> : null}
-          </Reveal>
-        ))}
+        {areas.map((a) => {
+          const v = focusView(a);
+          return (
+            <Reveal key={a.id}>
+              {v.kind === "target" ? (
+                <>
+                  <div className="flex items-baseline justify-between gap-4 text-sm">
+                    <span className="font-medium">{a.title}</span>
+                    {/* The real numbers ("6.5 → 7.5"); the bar is just their picture. */}
+                    <span className="shrink-0 text-muted-foreground tabular-nums">
+                      {v.from || v.to ? [v.from, v.to].filter(Boolean).join(" → ") : `${v.progress}%`}
+                    </span>
+                  </div>
+                  <Progress value={v.progress} className="mt-2" label={`${a.title}: ${v.progress}%`} />
+                </>
+              ) : (
+                <>
+                  <div className="flex items-baseline justify-between gap-4 text-sm">
+                    <span className="font-medium">{a.title}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{t("focusOngoing")}</span>
+                  </div>
+                  {/* No percentage for open-ended work: where it stands now and the next milestone. */}
+                  <ol className="mt-2 flex flex-col text-sm">
+                    <li className="relative flex gap-3 pb-2">
+                      <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-primary" aria-hidden />
+                      {v.next ? <span className="absolute top-4 left-[4.5px] h-[calc(100%-0.5rem)] w-px bg-border" aria-hidden /> : null}
+                      <span>
+                        <span className="text-muted-foreground">{t("focusNow")}: </span>
+                        {v.now}
+                      </span>
+                    </li>
+                    {v.next ? (
+                      <li className="flex gap-3">
+                        <span className="mt-1.5 size-2.5 shrink-0 rounded-full border-2 border-primary bg-background" aria-hidden />
+                        <span>
+                          <span className="text-muted-foreground">{t("focusNext")}: </span>
+                          {v.next}
+                        </span>
+                      </li>
+                    ) : null}
+                  </ol>
+                </>
+              )}
+              {a.description ? <p className="mt-2 text-sm text-muted-foreground">{a.description}</p> : null}
+            </Reveal>
+          );
+        })}
       </div>
     </SectionShell>
   );
