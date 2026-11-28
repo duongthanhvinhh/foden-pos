@@ -308,14 +308,18 @@ export function StudyEffortSection({ effort }: { effort: StudyEffort }) {
       </div>
       <Card className="mt-4 p-5">
         <p className="text-sm font-medium">{t("weeklyStudy")}</p>
-        <ul className="mt-6 flex h-40 items-end gap-2 border-b border-border sm:gap-3" aria-label={t("weeklyStudy")}>
+        <ul className="mt-10 flex h-40 items-end gap-2 border-b border-border sm:gap-3" aria-label={t("weeklyStudy")}>
           {effort.weeks.map((w, i) => {
             const current = i === lastIndex;
             const text = `${weekLabel(w.start)}: ${formatMinutes(w.minutes)}${current ? ` (${t("effortThisWeek")})` : ""}`;
             return (
               <li key={w.start} className="group relative flex h-full flex-1 items-end justify-center" tabIndex={0} aria-label={text}>
                 <span
-                  className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-sm group-hover:block group-focus-visible:block"
+                  className={cn(
+                    "pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded-md border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-sm group-hover:block group-focus-visible:block",
+                    // Keep the tooltip inside the card: edge bars anchor it inwards.
+                    i < 2 ? "left-0" : i > lastIndex - 2 ? "right-0" : "left-1/2 -translate-x-1/2",
+                  )}
                   aria-hidden
                 >
                   {text}
