@@ -97,6 +97,7 @@ export function AvatarUpload({ userId }: { userId: string }) {
                 aspect={1}
                 cropShape="round"
                 showGrid={false}
+                keyboardStep={10}
                 onCropChange={setCrop}
                 onZoomChange={setZoom}
                 onCropComplete={(_, pixels) => setArea(pixels)}

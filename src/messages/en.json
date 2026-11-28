@@ -445,7 +445,7 @@
     "empty": "Nothing added yet.",
     "taglineHint": "Your slogan. Always shown in English on both language versions of the site.",
     "cropTitle": "Crop profile photo",
-    "cropHint": "The circle is what shows as your avatar. Drag to position, use the slider or scroll to zoom. Visitors who click the avatar see the whole original photo.",
+    "cropHint": "The circle is what shows as your avatar. Drag the photo left, right, up or down (or use the arrow keys) to position it; zoom with the slider, the +/− buttons, the mouse wheel or a pinch. Visitors who click the avatar see the whole original photo.",
     "cropSave": "Save photo",
     "zoom": "Zoom",
     "zoomIn": "Zoom in",

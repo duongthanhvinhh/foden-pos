@@ -445,7 +445,7 @@
     "empty": "Chưa có gì.",
     "taglineHint": "Khẩu hiệu của bạn. Luôn hiển thị bằng tiếng Anh trên cả hai phiên bản ngôn ngữ.",
     "cropTitle": "Cắt ảnh đại diện",
-    "cropHint": "Khung tròn là phần hiện làm ảnh đại diện. Kéo để chọn vị trí, dùng thanh trượt hoặc cuộn chuột để phóng to. Khi người xem bấm vào ảnh đại diện, họ sẽ thấy toàn bộ ảnh gốc.",
+    "cropHint": "Khung tròn là phần hiện làm ảnh đại diện. Kéo ảnh sang trái, phải, lên, xuống (hoặc dùng phím mũi tên) để chọn vị trí; phóng to/thu nhỏ bằng thanh trượt, nút +/−, con lăn chuột hoặc chụm hai ngón. Khi người xem bấm vào ảnh đại diện, họ sẽ thấy toàn bộ ảnh gốc.",
     "cropSave": "Lưu ảnh",
     "zoom": "Thu phóng",
     "zoomIn": "Phóng to",
