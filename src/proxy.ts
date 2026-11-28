@@ -13,7 +13,7 @@ function stripLocale(pathname: string): { locale: string; path: string } {
   return { locale: match[1], path: pathname.slice(match[0].length) || "/" };
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // API + auth routes: session refresh only, no locale handling.

@@ -3,16 +3,17 @@
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 
 const order = ["light", "dark", "system"] as const;
+const noopSubscribe = () => () => {};
 
 export function ThemeToggle() {
   const t = useTranslations("common");
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  // false during SSR/hydration, true on the client: avoids a theme icon mismatch.
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   const current = (mounted ? theme : "system") as (typeof order)[number];
   const next = order[(order.indexOf(current) + 1) % order.length] ?? "system";

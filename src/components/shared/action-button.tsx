@@ -1,13 +1,12 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
 import type { ActionState } from "@/core/action-state";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { getPathname, useRouter } from "@/i18n/navigation";
-import { useCommitWatchdog } from "./use-commit-watchdog";
+import { useRouter } from "@/i18n/navigation";
 
 type BoundAction = () => Promise<ActionState>;
 
@@ -19,7 +18,6 @@ function report(state: ActionState) {
 /** Runs a bound Server Action (e.g. `completeGoal.bind(null, id)`) with pending state and toasts. */
 export function ActionButton({ action, children, ...props }: { action: BoundAction; children: ReactNode } & Omit<ButtonProps, "onClick">) {
   const [pending, start] = useTransition();
-  const arm = useCommitWatchdog(pending);
   return (
     <Button
       {...props}
@@ -28,7 +26,6 @@ export function ActionButton({ action, children, ...props }: { action: BoundActi
         start(async () => {
           const state = await action();
           report(state);
-          if (state.status === "success") arm(); // toast already shown above
         })
       }
     >
@@ -54,11 +51,9 @@ export function ConfirmButton({
   redirectTo?: string;
 } & Omit<ButtonProps, "onClick">) {
   const t = useTranslations("common");
-  const locale = useLocale();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
-  const arm = useCommitWatchdog(pending);
   return (
     <>
       <Button {...props} onClick={() => setOpen(true)}>
@@ -83,11 +78,7 @@ export function ConfirmButton({
                   report(state);
                   if (state.status === "success") {
                     setOpen(false);
-                    if (redirectTo) {
-                      router.replace(redirectTo);
-                      // If the soft navigation never commits, load the target page directly.
-                      arm(undefined, getPathname({ href: redirectTo, locale }));
-                    } else arm();
+                    if (redirectTo) router.replace(redirectTo);
                   }
                 })
               }

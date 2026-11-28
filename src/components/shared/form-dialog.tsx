@@ -1,12 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { createContext, startTransition, useActionState, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, startTransition, useActionState, useContext, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { idleState, type ActionState } from "@/core/action-state";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { useCommitWatchdog } from "./use-commit-watchdog";
 
 // Any ActionState<T> producer; the payload type is irrelevant to the form UI.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -29,20 +28,7 @@ interface FormBodyProps {
 /** Form bound to a Server Action via useActionState; exposes field errors to <Field>. */
 export function ActionForm({ action, children, submitLabel, onSuccess, className, hidden, successMessage }: FormBodyProps) {
   const t = useTranslations("common");
-  const [pendingFlag, setPendingFlag] = useState(false);
-  const arm = useCommitWatchdog(pendingFlag);
-  const message = successMessage === null ? undefined : (successMessage ?? t("saved"));
-  // Arm the commit watchdog as soon as the server reports success.
-  const guardedAction = useCallback(
-    async (prev: ActionState<unknown>, formData: FormData) => {
-      const result = await action(prev, formData);
-      if (result.status === "success") arm(message);
-      return result;
-    },
-    [action, arm, message],
-  );
-  const [state, formAction, pending] = useActionState(guardedAction, idleState as ActionState<unknown>);
-  useEffect(() => setPendingFlag(pending), [pending]);
+  const [state, formAction, pending] = useActionState(action, idleState as ActionState<unknown>);
 
   useEffect(() => {
     if (state.status === "success") {

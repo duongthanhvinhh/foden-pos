@@ -7,11 +7,10 @@ import FullCalendar from "@fullcalendar/react";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import { Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import { toast } from "sonner";
 import { ConfirmButton } from "@/components/shared/action-button";
 import { ActionForm } from "@/components/shared/form-dialog";
-import { useCommitWatchdog } from "@/components/shared/use-commit-watchdog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { CalendarEvent, EventCategory } from "../domain/event";
 import { deleteEvent, moveEvent, saveEvent } from "./actions";
@@ -27,6 +26,13 @@ export const categoryColors: Record<EventCategory, string> = {
   other: "#64748b",
 };
 
+const COMPACT_QUERY = "(max-width: 640px)";
+function subscribeCompact(onChange: () => void) {
+  const mq = window.matchMedia(COMPACT_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
 type Editing = { id?: string; draft: EventDraft } | null;
 
 export default function CalendarView({ events }: { events: CalendarEvent[] }) {
@@ -34,17 +40,9 @@ export default function CalendarView({ events }: { events: CalendarEvent[] }) {
   const c = useTranslations("common");
   const locale = useLocale();
   const [editing, setEditing] = useState<Editing>(null);
-  const [compact, setCompact] = useState(false);
-  const [pending, start] = useTransition();
-  const arm = useCommitWatchdog(pending);
+  const compact = useSyncExternalStore(subscribeCompact, () => window.matchMedia(COMPACT_QUERY).matches, () => false);
+  const [, start] = useTransition();
 
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 640px)");
-    setCompact(mq.matches);
-    const listener = (e: MediaQueryListEvent) => setCompact(e.matches);
-    mq.addEventListener("change", listener);
-    return () => mq.removeEventListener("change", listener);
-  }, []);
 
   function persistMove(arg: EventDropArg | EventResizeDoneArg) {
     const { event } = arg;
@@ -55,7 +53,7 @@ export default function CalendarView({ events }: { events: CalendarEvent[] }) {
       if (state.status === "error") {
         toast.error(state.message);
         arg.revert();
-      } else arm();
+      }
     });
   }
 

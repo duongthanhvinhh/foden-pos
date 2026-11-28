@@ -4,7 +4,6 @@ import { Loader2, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { useCommitWatchdog } from "@/components/shared/use-commit-watchdog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRouter } from "@/i18n/navigation";
@@ -16,18 +15,14 @@ export function InsightCard({ kind, insight, title, aiConfigured, compact }: { k
   const locale = useLocale();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [pending, start] = useTransition();
-  const arm = useCommitWatchdog(pending);
+  const [, start] = useTransition();
 
   async function generate() {
     setBusy(true);
     try {
       const res = await fetch("/api/ai/insights", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, locale }) });
       if (!res.ok) throw new Error(((await res.json()) as { error?: string }).error ?? "Failed");
-      start(async () => {
-        router.refresh();
-        arm();
-      });
+      start(() => router.refresh());
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed");
     } finally {

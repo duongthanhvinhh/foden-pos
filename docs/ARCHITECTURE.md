@@ -1,7 +1,7 @@
 # Personal Operating System (POS) — Architecture & Design
 
 > AI-powered personal website and life dashboard.
-> Stack: Next.js 15 (App Router, RSC, Server Actions) · TypeScript strict · TailwindCSS v4 · shadcn/ui-style primitives · Framer Motion · Supabase (Postgres, Auth, Storage) · Gemini API · Vercel.
+> Stack: Next.js 16 (App Router, RSC, Server Actions) · TypeScript strict · TailwindCSS v4 · shadcn/ui-style primitives · Framer Motion · Supabase (Postgres, Auth, Storage) · Gemini API · Vercel.
 > Every component is chosen to run on free tiers (Vercel Hobby, Supabase Free, Gemini API free tier).
 
 ---
@@ -16,7 +16,7 @@ flowchart LR
   end
 
   subgraph Vercel["Vercel (Edge + Node runtimes)"]
-    MW["middleware.ts<br/>session refresh + route guard"]
+    MW["proxy.ts<br/>session refresh + route guard"]
     APP["App Router<br/>Server Components"]
     SA["Server Actions<br/>(mutations)"]
     API["Route Handlers<br/>/api/ai/*, /api/health, /auth/*"]
@@ -200,7 +200,7 @@ erDiagram
 │   │   ├── ui/                # shadcn-style primitives
 │   │   ├── layout/            # header, footer, sidebar, theme toggle
 │   │   └── shared/            # form dialog, heatmap, stat card, empty state
-│   └── middleware.ts
+│   └── proxy.ts
 └── .github/workflows/      # ci.yml, db-push.yml
 ```
 
@@ -284,7 +284,7 @@ sequenceDiagram
   S-->>N: access + refresh token
   N-->>U: Set-Cookie (httpOnly, sb-*) + redirect /dashboard
   U->>N: any request
-  N->>N: middleware: supabase.auth.getUser() refreshes tokens, rewrites cookies
+  N->>N: proxy: supabase.auth.getUser() refreshes tokens, rewrites cookies
 ```
 
 - `@supabase/ssr` cookie-based sessions; tokens never exposed to JS beyond what the SDK requires.
@@ -335,7 +335,7 @@ Policies: `insert/update/delete` allowed only when `(storage.foldername(name))[1
 ## 13. Vercel Deployment Architecture
 
 - Git integration: `main` → Production, pull requests → Preview deployments.
-- Runtime: Node.js for Server Actions / AI routes (`maxDuration = 30`), Edge for middleware.
+- Runtime: Node.js for Server Actions / AI routes (`maxDuration = 60`), proxy (Next 16 runs it on Node.js).
 - Env vars (Production/Preview separated): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`, `SITE_OWNER_ID`, `OWNER_EMAILS`, `GEMINI_API_KEY`, `GEMINI_MODEL`.
 - No service-role key is deployed — the app only ever acts as the anon or logged-in user.
 - Caching: public pages use ISR (`revalidate = 3600`) plus on-demand `revalidatePath` from Server Actions.
@@ -365,7 +365,7 @@ No global client store is required; this keeps bundles small and avoids cache-in
 ## 16. Security Best Practices
 
 - RLS on every table; no service-role key in the app.
-- Owner allowlist in middleware; sign-ups disabled.
+- Owner allowlist in proxy.ts; sign-ups disabled.
 - Zod validation on every boundary (FormData, JSON bodies, DB rows, AI tool arguments).
 - Blog/notes HTML sanitised server-side with `sanitize-html` before rendering (`dangerouslySetInnerHTML` only on sanitised content).
 - Security headers in `next.config.ts`: CSP, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS.

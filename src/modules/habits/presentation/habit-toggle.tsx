@@ -4,14 +4,12 @@ import { Check } from "lucide-react";
 import { useOptimistic, useTransition } from "react";
 import { toast } from "sonner";
 import { cn } from "@/core/utils";
-import { useCommitWatchdog } from "@/components/shared/use-commit-watchdog";
 import { toggleHabit } from "./actions";
 
 /** Optimistic check-in: flips instantly, reverts if the server rejects. */
 export function HabitToggle({ habitId, date, done, color, label, size = "md" }: { habitId: string; date: string; done: boolean; color: string; label: string; size?: "sm" | "md" }) {
   const [optimistic, setOptimistic] = useOptimistic(done);
-  const [pending, start] = useTransition();
-  const arm = useCommitWatchdog(pending);
+  const [, start] = useTransition();
   return (
     <button
       type="button"
@@ -23,7 +21,6 @@ export function HabitToggle({ habitId, date, done, color, label, size = "md" }: 
           setOptimistic(!optimistic);
           const state = await toggleHabit(habitId, date);
           if (state.status === "error") toast.error(state.message);
-          else arm();
         })
       }
       className={cn(

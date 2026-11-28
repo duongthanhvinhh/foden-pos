@@ -2,7 +2,7 @@
 
 AI-powered personal website and life dashboard: a bilingual (EN/VI) public portfolio plus a private system for goals, calendar, learning, habits, reading, sports, knowledge, blogging and a Gemini assistant grounded in your own data.
 
-**Stack:** Next.js 15 (App Router, RSC, Server Actions) · TypeScript strict · Tailwind v4 · Radix/shadcn-style UI · Framer Motion · Supabase (Postgres + RLS, Auth, Storage) · Gemini (`@google/genai`) · next-intl · Vercel. Everything runs on free tiers.
+**Stack:** Next.js 16 (App Router, RSC, Server Actions) · TypeScript strict · Tailwind v4 · Radix/shadcn-style UI · Framer Motion · Supabase (Postgres + RLS, Auth, Storage) · Gemini (`@google/genai`) · next-intl · Vercel. Everything runs on free tiers.
 
 Full design (24 sections, ERD, flows, strategies): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 

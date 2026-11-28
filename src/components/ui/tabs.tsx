@@ -26,7 +26,7 @@ export function TabsContent({ className, ...props }: React.ComponentProps<typeof
 
 /**
  * Tabs that remember the selected tab for the browser session, so a reload
- * (e.g. the commit watchdog after a save) returns to the same tab.
+ * returns to the same tab.
  */
 export function PersistentTabs({
   storageKey,
@@ -38,6 +38,8 @@ export function PersistentTabs({
   React.useEffect(() => {
     try {
       const saved = window.sessionStorage.getItem(key);
+      // Restored after hydration on purpose (sessionStorage is client-only), so SSR markup matches.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setValue(saved);
     } catch {
       // storage unavailable: keep the default tab
