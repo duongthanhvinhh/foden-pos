@@ -109,6 +109,15 @@
   * {
     @apply border-border;
   }
+  /* Tailwind v4 dropped the pointer cursor on buttons; restore it for every clickable control. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary,
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    cursor: pointer;
+  }
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
