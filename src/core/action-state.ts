@@ -1,0 +1,7 @@
+/** Uniform result contract returned by every Server Action. */
+export type ActionState<T = unknown> =
+  | { status: "idle" }
+  | { status: "success"; message?: string; data?: T }
+  | { status: "error"; message: string; fieldErrors?: Record<string, string[]> };
+
+export const idleState: ActionState = { status: "idle" };

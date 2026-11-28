@@ -1,0 +1,185 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --radius: 0.75rem;
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --secondary: #f8fafc;
+  --secondary-foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #22c55e;
+  --primary-strong: #15803d;
+  --primary-strong-hover: #166534;
+  --primary-foreground: #ffffff;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #f0fdf4;
+  --accent-foreground: #15803d;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --warning: #d97706;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #22c55e;
+  /* Categorical order validated for CVD separation (dataviz validator, light surface). */
+  --chart-1: #16a34a;
+  --chart-2: #0284c7;
+  --chart-3: #d97706;
+  --chart-4: #9333ea;
+  --chart-grid: #e2e8f0;
+  --heat-0: #f1f5f9;
+  --heat-1: #bbf7d0;
+  --heat-2: #4ade80;
+  --heat-3: #22c55e;
+  --heat-4: #15803d;
+}
+
+.dark {
+  --background: #09090b;
+  --foreground: #f8fafc;
+  --secondary: #111113;
+  --secondary-foreground: #f8fafc;
+  --card: #0f0f12;
+  --card-foreground: #f8fafc;
+  --popover: #111113;
+  --popover-foreground: #f8fafc;
+  --primary: #22c55e;
+  --primary-strong: #4ade80;
+  --primary-strong-hover: #86efac;
+  --primary-foreground: #052e16;
+  --muted: #18181b;
+  --muted-foreground: #94a3b8;
+  --accent: #052e16;
+  --accent-foreground: #4ade80;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --warning: #f59e0b;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #22c55e;
+  --chart-1: #16a34a;
+  --chart-2: #0284c7;
+  --chart-3: #d97706;
+  --chart-4: #a855f7;
+  --chart-grid: #27272a;
+  --heat-0: #18181b;
+  --heat-1: #14532d;
+  --heat-2: #15803d;
+  --heat-3: #22c55e;
+  --heat-4: #86efac;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Rich text rendered from Tiptap (blog posts, notes, AI replies). */
+.prose-pos {
+  @apply text-[15px] leading-7 text-foreground;
+}
+.prose-pos h1 { @apply mt-8 mb-4 text-3xl font-semibold tracking-tight; }
+.prose-pos h2 { @apply mt-8 mb-3 text-2xl font-semibold tracking-tight; }
+.prose-pos h3 { @apply mt-6 mb-2 text-xl font-semibold; }
+.prose-pos p { @apply my-4; }
+.prose-pos a { @apply font-medium text-primary-strong underline underline-offset-4; }
+.prose-pos ul { @apply my-4 list-disc pl-6; }
+.prose-pos ol { @apply my-4 list-decimal pl-6; }
+.prose-pos li { @apply my-1; }
+.prose-pos blockquote { @apply my-6 border-l-2 border-primary pl-4 text-muted-foreground italic; }
+.prose-pos code { @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[13px]; }
+.prose-pos pre { @apply my-6 overflow-x-auto rounded-lg border bg-secondary p-4 font-mono text-[13px] leading-6; }
+.prose-pos pre code { @apply bg-transparent p-0; }
+.prose-pos img { @apply my-6 rounded-lg border; }
+.prose-pos hr { @apply my-8; }
+.prose-pos table { @apply my-6 w-full border-collapse text-sm; }
+.prose-pos th, .prose-pos td { @apply border px-3 py-2 text-left align-top; }
+.prose-pos th { @apply bg-secondary font-semibold; }
+
+/* Tiptap editor */
+.tiptap { @apply min-h-[320px] outline-none; }
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  @apply pointer-events-none float-left h-0 text-muted-foreground;
+}
+.tiptap .selectedCell { @apply bg-accent; }
+
+/* FullCalendar theming through CSS variables */
+.fc {
+  --fc-border-color: var(--border);
+  --fc-page-bg-color: var(--card);
+  --fc-neutral-bg-color: var(--secondary);
+  --fc-today-bg-color: color-mix(in srgb, var(--primary) 8%, transparent);
+  --fc-event-bg-color: var(--primary);
+  --fc-event-border-color: var(--primary);
+  --fc-button-bg-color: var(--secondary);
+  --fc-button-border-color: var(--border);
+  --fc-button-text-color: var(--foreground);
+  --fc-button-hover-bg-color: var(--muted);
+  --fc-button-hover-border-color: var(--border);
+  --fc-button-active-bg-color: var(--primary);
+  --fc-button-active-border-color: var(--primary);
+  font-size: 0.85rem;
+}
+.fc .fc-toolbar-title { @apply text-base font-semibold; }
+.fc .fc-button { @apply rounded-md text-xs font-medium shadow-none; }
+.fc .fc-button-primary:not(:disabled).fc-button-active { color: var(--primary-foreground); }

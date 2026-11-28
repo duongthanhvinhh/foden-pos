@@ -1,0 +1,248 @@
+import { z } from "zod";
+import { entityBase, nullableString } from "@/core/entity";
+import type { CrudRepository } from "@/core/repository";
+import { fd } from "@/core/validation";
+
+// ───────────────────────────── Profile (aggregate root) ─────────────────────────────
+export const profileSchema = z.object({
+  id: z.string().uuid(),
+  fullName: z.string(),
+  headline: z.string(),
+  tagline: z.string(),
+  taglineVi: z.string(),
+  bio: z.string(),
+  bioVi: z.string(),
+  careerSummary: z.string(),
+  careerSummaryVi: z.string(),
+  avatarUrl: nullableString,
+  cvUrl: nullableString,
+  email: nullableString,
+  phone: nullableString,
+  location: nullableString,
+  birthDate: nullableString,
+  isPublic: z.boolean(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type Profile = z.infer<typeof profileSchema>;
+
+export const profileInputSchema = z.object({
+  fullName: fd.text(120),
+  headline: fd.text(120),
+  tagline: fd.textOrEmpty(300),
+  bio: fd.textOrEmpty(3000),
+  bioVi: fd.textOrEmpty(3000),
+  careerSummary: fd.textOrEmpty(3000),
+  careerSummaryVi: fd.textOrEmpty(3000),
+  email: z.preprocess((v) => (v === "" ? null : v), z.string().email().nullable()),
+  phone: fd.optionalText(40),
+  location: fd.optionalText(120),
+  birthDate: fd.optionalDate(),
+  isPublic: fd.checkbox(),
+});
+export type ProfileInput = z.infer<typeof profileInputSchema>;
+
+export interface ProfileRepository {
+  get(id: string): Promise<Profile | null>;
+  update(id: string, input: Partial<ProfileInput & { avatarUrl: string | null; cvUrl: string | null }>): Promise<Profile>;
+}
+
+export function ageOn(birthDate: string | null, today: Date = new Date()): number | null {
+  if (!birthDate) return null;
+  const [y, m, d] = birthDate.split("-").map(Number) as [number, number, number];
+  let age = today.getFullYear() - y;
+  const beforeBirthday = today.getMonth() + 1 < m || (today.getMonth() + 1 === m && today.getDate() < d);
+  if (beforeBirthday) age -= 1;
+  return age;
+}
+
+// ───────────────────────────── Profile collections ─────────────────────────────
+const sortAndVisibility = { sortOrder: z.number().int(), isPublic: z.boolean() };
+const sortAndVisibilityInput = { sortOrder: fd.int(0, 9999).default(0), isPublic: fd.checkbox() };
+
+export const educationSchema = z.object({
+  ...entityBase,
+  institution: z.string(),
+  degree: z.string(),
+  field: nullableString,
+  startYear: z.number().int().nullable(),
+  endYear: z.number().int().nullable(),
+  status: z.enum(["completed", "in_progress"]),
+  description: nullableString,
+  ...sortAndVisibility,
+});
+export const educationInputSchema = z.object({
+  institution: fd.text(200),
+  degree: fd.text(200),
+  field: fd.optionalText(200),
+  startYear: fd.optionalInt(1950, 2100),
+  endYear: fd.optionalInt(1950, 2100),
+  status: z.enum(["completed", "in_progress"]),
+  description: fd.optionalText(2000),
+  ...sortAndVisibilityInput,
+});
+
+export const languageSchema = z.object({
+  ...entityBase,
+  name: z.string(),
+  level: z.string(),
+  certificate: nullableString,
+  score: nullableString,
+  target: nullableString,
+  ...sortAndVisibility,
+});
+export const languageInputSchema = z.object({
+  name: fd.text(100),
+  level: fd.textOrEmpty(100),
+  certificate: fd.optionalText(100),
+  score: fd.optionalText(40),
+  target: fd.optionalText(100),
+  ...sortAndVisibilityInput,
+});
+
+export const certificateSchema = z.object({
+  ...entityBase,
+  name: z.string(),
+  issuer: nullableString,
+  issuedAt: nullableString,
+  url: nullableString,
+  ...sortAndVisibility,
+});
+export const certificateInputSchema = z.object({
+  name: fd.text(200),
+  issuer: fd.optionalText(200),
+  issuedAt: fd.optionalDate(),
+  url: fd.url(),
+  ...sortAndVisibilityInput,
+});
+
+export const achievementSchema = z.object({
+  ...entityBase,
+  title: z.string(),
+  description: nullableString,
+  achievedAt: nullableString,
+  ...sortAndVisibility,
+});
+export const achievementInputSchema = z.object({
+  title: fd.text(200),
+  description: fd.optionalText(2000),
+  achievedAt: fd.optionalDate(),
+  ...sortAndVisibilityInput,
+});
+
+export const socialPlatforms = ["github", "linkedin", "facebook", "email", "x", "youtube", "website", "other"] as const;
+export const socialLinkSchema = z.object({
+  ...entityBase,
+  platform: z.enum(socialPlatforms),
+  url: z.string(),
+  label: nullableString,
+  ...sortAndVisibility,
+});
+export const socialLinkInputSchema = z
+  .object({
+    platform: z.enum(socialPlatforms),
+    url: fd.text(500),
+    label: fd.optionalText(80),
+    ...sortAndVisibilityInput,
+  })
+  .superRefine((v, ctx) => {
+    const ok = v.platform === "email" ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.url.replace(/^mailto:/, "")) : /^https?:\/\//.test(v.url);
+    if (!ok) ctx.addIssue({ code: "custom", path: ["url"], message: v.platform === "email" ? "Invalid email" : "Must start with http(s)://" });
+  });
+
+const bilingualEntity = {
+  title: z.string(),
+  titleVi: z.string(),
+  description: z.string(),
+  descriptionVi: z.string(),
+};
+const bilingualInput = {
+  title: fd.text(200),
+  titleVi: fd.textOrEmpty(200),
+  description: fd.textOrEmpty(2000),
+  descriptionVi: fd.textOrEmpty(2000),
+};
+
+export const timelineEventSchema = z.object({
+  ...entityBase,
+  year: z.number().int(),
+  icon: nullableString,
+  ...bilingualEntity,
+  ...sortAndVisibility,
+});
+export const timelineEventInputSchema = z.object({
+  year: fd.int(1950, 2100),
+  icon: fd.optionalText(8),
+  ...bilingualInput,
+  ...sortAndVisibilityInput,
+});
+
+export const interestAreaSchema = z.object({
+  ...entityBase,
+  icon: z.string(),
+  progress: z.number().int().nullable(),
+  ...bilingualEntity,
+  ...sortAndVisibility,
+});
+export const interestAreaInputSchema = z.object({
+  icon: fd.text(8),
+  progress: fd.optionalInt(0, 100),
+  ...bilingualInput,
+  ...sortAndVisibilityInput,
+});
+
+export const focusAreaSchema = z.object({
+  ...entityBase,
+  progress: z.number().int(),
+  ...bilingualEntity,
+  ...sortAndVisibility,
+});
+export const focusAreaInputSchema = z.object({
+  progress: fd.int(0, 100),
+  ...bilingualInput,
+  ...sortAndVisibilityInput,
+});
+
+export type Education = z.infer<typeof educationSchema>;
+export type Language = z.infer<typeof languageSchema>;
+export type Certificate = z.infer<typeof certificateSchema>;
+export type Achievement = z.infer<typeof achievementSchema>;
+export type SocialLink = z.infer<typeof socialLinkSchema>;
+export type TimelineEvent = z.infer<typeof timelineEventSchema>;
+export type InterestArea = z.infer<typeof interestAreaSchema>;
+export type FocusArea = z.infer<typeof focusAreaSchema>;
+
+/** Registry of profile collections: one generic CRUD flow serves all of them. */
+export const profileCollections = {
+  educations: { entity: educationSchema, input: educationInputSchema, label: "Education" },
+  languages: { entity: languageSchema, input: languageInputSchema, label: "Language" },
+  certificates: { entity: certificateSchema, input: certificateInputSchema, label: "Certificate" },
+  achievements: { entity: achievementSchema, input: achievementInputSchema, label: "Achievement" },
+  socialLinks: { entity: socialLinkSchema, input: socialLinkInputSchema, label: "Social link" },
+  timelineEvents: { entity: timelineEventSchema, input: timelineEventInputSchema, label: "Timeline event" },
+  interestAreas: { entity: interestAreaSchema, input: interestAreaInputSchema, label: "Interest area" },
+  focusAreas: { entity: focusAreaSchema, input: focusAreaInputSchema, label: "Focus area" },
+} as const;
+
+export type ProfileCollectionKey = keyof typeof profileCollections;
+export const profileCollectionKeys = Object.keys(profileCollections) as ProfileCollectionKey[];
+
+export type CollectionEntity<K extends ProfileCollectionKey> = z.infer<(typeof profileCollections)[K]["entity"]>;
+export type CollectionInput<K extends ProfileCollectionKey> = z.infer<(typeof profileCollections)[K]["input"]>;
+
+export type CollectionRepositoryFactory = <K extends ProfileCollectionKey>(
+  key: K,
+) => CrudRepository<CollectionEntity<K>, CollectionInput<K>>;
+
+/** Everything the public portfolio renders, assembled in one read model. */
+export interface PublicPortfolio {
+  profile: Profile | null;
+  educations: Education[];
+  languages: Language[];
+  certificates: Certificate[];
+  achievements: Achievement[];
+  socialLinks: SocialLink[];
+  timelineEvents: TimelineEvent[];
+  interestAreas: InterestArea[];
+  focusAreas: FocusArea[];
+}
