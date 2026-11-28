@@ -1,10 +1,9 @@
 import { z } from "zod";
 import { entityBase, nullableString } from "@/core/entity";
 
+/** Anonymous by design: visitors send only a subject and a message (no name or email). */
 export const contactMessageInputSchema = z.object({
-  name: z.string().trim().min(1, "Required").max(120),
-  email: z.string().trim().email("Invalid email").max(200),
-  subject: z.preprocess((v) => (v === "" ? null : v), z.string().trim().max(200).nullable()),
+  subject: z.string().trim().min(1, "Required").max(200),
   message: z.string().trim().min(10, "At least 10 characters").max(5000),
   /** Honeypot: must stay empty. Bots fill every field. */
   website: z.string().max(0).optional().or(z.literal("")),
@@ -16,8 +15,9 @@ export type ContactMessageInput = z.infer<typeof contactMessageInputSchema>;
 export const contactMessageSchema = z.object({
   ...entityBase,
   ownerId: z.string().uuid(),
-  name: z.string(),
-  email: z.string(),
+  /** Only on messages received before the form became anonymous. */
+  name: nullableString,
+  email: nullableString,
   subject: nullableString,
   message: z.string(),
   isRead: z.boolean(),

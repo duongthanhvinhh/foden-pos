@@ -110,16 +110,17 @@
     "allPosts": "Xem tất cả"
   },
   "contact": {
-    "name": "Họ tên",
-    "email": "Email",
     "subject": "Chủ đề",
     "message": "Nội dung",
+    "anonymousHint": "Tin nhắn được gửi ẩn danh: tôi không nhận tên hay email của bạn.",
     "send": "Gửi tin nhắn",
     "sending": "Đang gửi…",
     "sent": "Cảm ơn bạn! Tin nhắn đã được gửi.",
     "inbox": "Hộp thư",
     "inboxEmpty": "Chưa có tin nhắn.",
-    "markRead": "Đánh dấu đã đọc"
+    "markRead": "Đánh dấu đã đọc",
+    "anonymous": "Ẩn danh",
+    "noSubject": "(Không có chủ đề)"
   },
   "blog": {
     "title": "Blog",

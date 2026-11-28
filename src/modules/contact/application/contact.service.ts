@@ -9,8 +9,8 @@ export class ContactService {
   /** Spam is silently accepted (no signal to bots) but not stored. */
   async submit(input: ContactMessageInput, now = Date.now()): Promise<{ stored: boolean }> {
     if (isLikelySpam(input, now)) return { stored: false };
-    const { name, email, subject, message } = input;
-    await this.repo.submit(this.ownerId, { name, email, subject, message });
+    const { subject, message } = input;
+    await this.repo.submit(this.ownerId, { subject, message });
     return { stored: true };
   }
 

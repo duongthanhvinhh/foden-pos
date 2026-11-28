@@ -211,9 +211,13 @@ export default async function ProfilePage() {
                 <div key={m.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-start">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">
-                      {m.name} <span className="font-normal text-muted-foreground">&lt;{m.email}&gt;</span> {!m.isRead ? <Badge className="ml-1">new</Badge> : null}
+                      {m.subject ?? tc("noSubject")} {!m.isRead ? <Badge className="ml-1">new</Badge> : null}
                     </p>
-                    <p className="text-xs text-muted-foreground">{format.dateTime(new Date(m.createdAt), { dateStyle: "medium", timeStyle: "short" })}{m.subject ? ` · ${m.subject}` : ""}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {format.dateTime(new Date(m.createdAt), { dateStyle: "medium", timeStyle: "short" })}
+                      {/* Messages from before the form became anonymous still carry a sender. */}
+                      {m.name || m.email ? ` · ${[m.name, m.email && `<${m.email}>`].filter(Boolean).join(" ")}` : ` · ${tc("anonymous")}`}
+                    </p>
                     <p className="mt-2 text-sm whitespace-pre-line">{m.message}</p>
                   </div>
                   <div className="flex gap-1">

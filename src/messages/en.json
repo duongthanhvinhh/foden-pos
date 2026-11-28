@@ -110,16 +110,17 @@
     "allPosts": "All posts"
   },
   "contact": {
-    "name": "Name",
-    "email": "Email",
     "subject": "Subject",
     "message": "Message",
+    "anonymousHint": "Messages are anonymous: I don't receive your name or email.",
     "send": "Send message",
     "sending": "Sending…",
     "sent": "Thank you! Your message has been sent.",
     "inbox": "Inbox",
     "inboxEmpty": "No messages yet.",
-    "markRead": "Mark read"
+    "markRead": "Mark read",
+    "anonymous": "Anonymous",
+    "noSubject": "(No subject)"
   },
   "blog": {
     "title": "Blog",

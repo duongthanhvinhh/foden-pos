@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ActionForm } from "@/components/shared/form-dialog";
-import { Field, FieldGrid } from "@/components/shared/field";
+import { Field } from "@/components/shared/field";
 import { sendContactMessage } from "./actions";
 
 export function ContactForm() {
@@ -19,11 +19,8 @@ export function ContactForm() {
       onSuccess={() => setVersion((v) => v + 1)}
       hidden={{ renderedAt: String(renderedAt) }}
     >
-      <FieldGrid>
-        <Field name="name" label={t("name")} required />
-        <Field name="email" label={t("email")} type="email" required />
-      </FieldGrid>
-      <Field name="subject" label={t("subject")} />
+      <p className="text-sm text-muted-foreground">{t("anonymousHint")}</p>
+      <Field name="subject" label={t("subject")} required />
       <Field name="message" label={t("message")} type="textarea" rows={5} required />
       {/* Honeypot: hidden from humans and assistive tech */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">

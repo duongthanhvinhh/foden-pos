@@ -370,7 +370,7 @@ No global client store is required; this keeps bundles small and avoids cache-in
 - Blog/notes HTML sanitised server-side with `sanitize-html` before rendering (`dangerouslySetInnerHTML` only on sanitised content).
 - Security headers in `next.config.ts`: CSP, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS.
 - Upload validation: MIME + size checked on the server action and bucket limits.
-- Contact form: honeypot, length limits, RLS-limited anonymous insert.
+- Contact form: anonymous by design (subject + message only, no name or email collected), honeypot, length limits, RLS-limited anonymous insert.
 - AI: tools are read-only; prompt-injection surface limited to the owner's own data; output rendered as text, never HTML.
 - Secrets only in Vercel env; `server-only` import guards infrastructure modules.
 

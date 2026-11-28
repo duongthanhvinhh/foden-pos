@@ -7,7 +7,7 @@ import { contactMessageSchema, type ContactMessage, type ContactRepository } fro
 export class SupabaseContactRepository implements ContactRepository {
   constructor(private readonly db: SupabaseClient) {}
 
-  async submit(ownerId: string, input: { name: string; email: string; subject: string | null; message: string }) {
+  async submit(ownerId: string, input: { subject: string; message: string }) {
     // No .select(): anonymous callers have no read access to the inserted row.
     const { error } = await this.db.from("contact_messages").insert({ owner_id: ownerId, ...input });
     if (error) throw mapPostgrestError(error, "Message");
