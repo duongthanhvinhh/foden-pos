@@ -273,14 +273,14 @@ export function LearningPreview({ tracks, weekly }: { tracks: LearningTrack[]; w
   );
 }
 
-export function RecentStories({ posts }: { posts: BlogPostSummary[] }) {
+export function LatestPosts({ posts }: { posts: BlogPostSummary[] }) {
   const t = useTranslations("home");
   const tb = useTranslations("blog");
   const format = useFormatter();
   return (
-    <SectionShell id="stories" title={t("storiesTitle")}>
+    <SectionShell id="latest-posts" title={t("latestPostsTitle")}>
       {posts.length === 0 ? (
-        <p className="text-muted-foreground">{t("storiesEmpty")}</p>
+        <p className="text-muted-foreground">{t("latestPostsEmpty")}</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-3">
           {posts.map((post) => (
@@ -297,7 +297,7 @@ export function RecentStories({ posts }: { posts: BlogPostSummary[] }) {
         </div>
       )}
       <Link href="/blog" className={buttonVariants({ variant: "link", className: "mt-6 px-0" })}>
-        {t("allStories")} <ArrowRight />
+        {t("allPosts")} <ArrowRight />
       </Link>
     </SectionShell>
   );

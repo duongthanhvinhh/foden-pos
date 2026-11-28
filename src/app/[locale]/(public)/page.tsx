@@ -2,7 +2,7 @@ import { routing } from "@/i18n/routing";
 import { setRequestLocale } from "next-intl/server";
 import { siteUrl } from "@/infrastructure/env";
 import { loadHome } from "./_components/load-home";
-import { About, AreasOfInterest, Contact, CurrentFocus, Hero, Journey, LearningPreview, RecentStories } from "./_components/sections";
+import { About, AreasOfInterest, Contact, CurrentFocus, Hero, Journey, LearningPreview, LatestPosts } from "./_components/sections";
 
 export const revalidate = 3600;
 
@@ -40,7 +40,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <CurrentFocus areas={portfolio.focusAreas} />
       <Journey events={portfolio.timelineEvents} />
       {tracks.length > 0 ? <LearningPreview tracks={tracks} weekly={weekly} /> : null}
-      <RecentStories posts={posts} />
+      <LatestPosts posts={posts} />
       <Contact portfolio={portfolio} />
     </>
   );

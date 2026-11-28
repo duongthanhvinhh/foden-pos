@@ -3,7 +3,8 @@ import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Link } from "@/i18n/navigation";
 
-const anchors = ["about", "interests", "focus", "journey", "learning", "stories", "contact"] as const;
+// "Blog" links to the full /blog page (rendered separately below), so there is no duplicate anchor for it.
+const anchors = ["about", "interests", "focus", "journey", "learning", "contact"] as const;
 
 export function SiteHeader() {
   const t = useTranslations("nav");

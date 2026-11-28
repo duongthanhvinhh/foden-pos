@@ -6,7 +6,7 @@ test.describe("public site", () => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Personal Operating System/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    for (const id of ["about", "interests", "focus", "journey", "stories", "contact"]) {
+    for (const id of ["about", "interests", "focus", "journey", "latest-posts", "contact"]) {
       await expect(page.locator(`section#${id}`)).toBeVisible();
     }
     await expect(page.getByRole("heading", { name: "Areas of interest" })).toBeVisible();
@@ -28,7 +28,7 @@ test.describe("public site", () => {
 
   test("blog index renders", async ({ page }) => {
     await page.goto("/blog");
-    await expect(page.getByRole("heading", { level: 1, name: "Stories" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Blog" })).toBeVisible();
   });
 
   test("home has no serious accessibility violations", async ({ page }) => {
