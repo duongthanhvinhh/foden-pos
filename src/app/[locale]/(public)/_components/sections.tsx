@@ -195,13 +195,14 @@ export function AreasOfInterest({ areas }: { areas: PublicPortfolio["interestAre
   );
 }
 
-export function CurrentFocus({ areas }: { areas: PublicPortfolio["focusAreas"] }) {
+export function CurrentFocus({ areas, links }: { areas: PublicPortfolio["focusAreas"]; links: PublicPortfolio["focusLinks"] }) {
   const t = useTranslations("home");
+  const format = useFormatter();
   return (
     <SectionShell id="focus" title={t("focusTitle")} subtitle={t("focusSubtitle")}>
       <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
         {areas.map((a) => {
-          const v = focusView(a);
+          const v = focusView(a, links[a.id]);
           return (
             <Reveal key={a.id}>
               {v.kind === "target" ? (
@@ -210,7 +211,11 @@ export function CurrentFocus({ areas }: { areas: PublicPortfolio["focusAreas"] }
                     <span className="font-medium">{a.title}</span>
                     {/* The real numbers ("6.5 → 7.5"); the bar is just their picture. */}
                     <span className="shrink-0 text-muted-foreground tabular-nums">
-                      {v.from || v.to ? [v.from, v.to].filter(Boolean).join(" → ") : `${v.progress}%`}
+                      {v.from || v.to
+                        ? [v.from, v.to].filter(Boolean).join(" → ")
+                        : v.due
+                          ? t("focusDue", { progress: v.progress, date: format.dateTime(new Date(v.due), { month: "2-digit", year: "numeric", timeZone: "UTC" }) })
+                          : `${v.progress}%`}
                     </span>
                   </div>
                   <Progress value={v.progress} className="mt-2" label={`${a.title}: ${v.progress}%`} />

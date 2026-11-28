@@ -6,6 +6,8 @@ import {
   type CollectionEntity,
   type CollectionInput,
   type CollectionRepositoryFactory,
+  type FocusLink,
+  type FocusLinkReader,
   type Profile,
   type ProfileCollectionKey,
   type ProfileInput,
@@ -13,12 +15,20 @@ import {
   type PublicPortfolio,
 } from "../domain/profile";
 
+const byFocusId = (links: FocusLink[]) => Object.fromEntries(links.map((l) => [l.focusId, l]));
+
 export class ProfileService {
   constructor(
     private readonly profiles: ProfileRepository,
     private readonly collections: CollectionRepositoryFactory,
     private readonly userId: string,
+    private readonly focusLinks?: FocusLinkReader,
   ) {}
+
+  /** Live goal/track data for the owner's synced focus areas, by focus area id. */
+  async focusLinksById(): Promise<Record<string, FocusLink>> {
+    return this.focusLinks ? byFocusId(await this.focusLinks.forOwner(this.userId)) : {};
+  }
 
   async getProfile(): Promise<Profile> {
     const profile = await this.profiles.get(this.userId);
@@ -65,6 +75,7 @@ export class PortfolioQuery {
     private readonly collections: CollectionRepositoryFactory,
     private readonly translations: TranslationService,
     private readonly ownerId: string,
+    private readonly focusLinks?: FocusLinkReader,
   ) {}
 
   /** Portfolio as shown to a visitor in `locale`: machine/manual translations applied, originals as fallback. */
@@ -75,7 +86,7 @@ export class PortfolioQuery {
         orderBy: [{ field: "sortOrder" }, { field: "createdAt" }],
       } as never) as Promise<CollectionEntity<K>[]>;
 
-    const [profile, educations, languages, certificates, achievements, socialLinks, timelineEvents, interestAreas, focusAreas] =
+    const [profile, educations, languages, certificates, achievements, socialLinks, timelineEvents, interestAreas, focusAreas, links] =
       await Promise.all([
         this.profiles.get(this.ownerId),
         list("educations"),
@@ -86,6 +97,7 @@ export class PortfolioQuery {
         list("timelineEvents"),
         list("interestAreas"),
         list("focusAreas"),
+        this.focusLinks ? this.focusLinks.forOwner(this.ownerId) : Promise.resolve([]),
       ]);
 
     const byLocale = <T extends { contentLocale: ContentLocale }>(item: T) => item.contentLocale;
@@ -108,6 +120,7 @@ export class PortfolioQuery {
       timelineEvents: localTimeline.sort((a, b) => a.year - b.year),
       interestAreas: localInterests,
       focusAreas: localFocus,
+      focusLinks: byFocusId(links),
     };
   }
 }

@@ -37,7 +37,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Hero portfolio={portfolio} />
       <About portfolio={portfolio} />
       <AreasOfInterest areas={portfolio.interestAreas} />
-      <CurrentFocus areas={portfolio.focusAreas} />
+      <CurrentFocus areas={portfolio.focusAreas} links={portfolio.focusLinks} />
       <Journey events={portfolio.timelineEvents} />
       {tracks.length > 0 ? <LearningPreview tracks={tracks} weekly={weekly} /> : null}
       <LatestPosts posts={posts} />

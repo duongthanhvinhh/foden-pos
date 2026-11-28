@@ -34,7 +34,7 @@ import {
   fetchPublicStudyMinutes,
 } from "@/modules/learning/infrastructure/learning.repository";
 import { PortfolioQuery, ProfileService } from "@/modules/profile/application/profile.service";
-import { SupabaseProfileRepository, supabaseCollectionRepositories } from "@/modules/profile/infrastructure/profile.repository";
+import { SupabaseFocusLinkReader, SupabaseProfileRepository, supabaseCollectionRepositories } from "@/modules/profile/infrastructure/profile.repository";
 import { ReadingService } from "@/modules/reading/application/reading.service";
 import { createBookNoteRepository, createBookRepository } from "@/modules/reading/infrastructure/book.repository";
 import { SettingsService } from "@/modules/settings/application/settings.service";
@@ -72,7 +72,7 @@ export const getAppContainer = cache(async () => {
   const habits = new HabitService(createHabitRepository(db), new SupabaseHabitLogRepository(db), clock, new SupabaseLinkedActivityReader(db));
   const reading = new ReadingService(createBookRepository(db), createBookNoteRepository(db), clock);
   const sports = new SportService(createSportRepository(db), createSportMetricRepository(db), createSportSessionRepository(db), clock);
-  const profile = new ProfileService(new SupabaseProfileRepository(db), supabaseCollectionRepositories(db), user.id);
+  const profile = new ProfileService(new SupabaseProfileRepository(db), supabaseCollectionRepositories(db), user.id, new SupabaseFocusLinkReader(db));
   const blog = new BlogService(new SupabaseBlogRepository(db), createBlogCategoryRepository(db), sanitizeRichText, clock);
   const knowledge = new KnowledgeService(new SupabaseNoteRepository(db), createNoteCategoryRepository(db), sanitizeRichText);
   const snapshot = new SnapshotService({ goals, learning, habits, sports, reading, calendar, settings, clock });
@@ -146,7 +146,7 @@ export const getPublicContainer = cache(() => {
   const translations = new TranslationService(new SupabaseTranslationRepository(db), null, sanitizeRichText);
   return {
     ownerId,
-    portfolio: new PortfolioQuery(new SupabaseProfileRepository(db), supabaseCollectionRepositories(db), translations, ownerId),
+    portfolio: new PortfolioQuery(new SupabaseProfileRepository(db), supabaseCollectionRepositories(db), translations, ownerId, new SupabaseFocusLinkReader(db)),
     blog: new SupabasePublicBlogReader(db, ownerId, translations),
     learningTracks: () => tracks.list({ where: { userId: ownerId }, orderBy: [{ field: "sortOrder" }] }),
     studyMinutes: (days: number) => fetchPublicStudyMinutes(db, ownerId, days),

@@ -8,6 +8,8 @@ import { getAppContainer } from "@/infrastructure/container";
 import { createFormAction, revalidateApp, runAction, toErrorState, uuidArg } from "@/infrastructure/http/create-action";
 import { scheduleTranslation } from "@/modules/translation/presentation/schedule";
 import { translatableFields } from "@/modules/translation/domain/translation";
+import { getLocale } from "next-intl/server";
+import { defaultFocusAreas, defaultInterestAreas, defaultTimeline } from "../application/sample-content";
 import { profileCollectionKeys, profileCollections, profileInputSchema, type ProfileCollectionKey } from "../domain/profile";
 
 const paths = ["/", "/dashboard/profile"];
@@ -86,6 +88,51 @@ export async function setProfileAsset(kind: "avatar" | "cv", url: string, origin
       }
       if (data.kind === "avatar") await c.profile.setAvatar(data.url, data.originalUrl ?? null);
       else await c.profile.setCv(data.url);
+    },
+    { revalidate: paths },
+  );
+}
+
+const sampleCollections = {
+  focusAreas: { entityType: "focus_area", items: defaultFocusAreas },
+  interestAreas: { entityType: "interest_area", items: defaultInterestAreas },
+  timelineEvents: { entityType: "timeline_event", items: defaultTimeline },
+} as const;
+const sampleKey = z.enum(Object.keys(sampleCollections) as [keyof typeof sampleCollections, ...(keyof typeof sampleCollections)[]]);
+
+/**
+ * Copies the sample items (what the public site shows while a collection is empty) into the
+ * owner's database as a starting point to edit. Written in the dashboard language; the other
+ * language is stored as a hand-made translation, since the samples carry both.
+ * Refuses when the collection already has items, so it can never duplicate.
+ */
+export async function importSampleContent(collection: string) {
+  return runAction(
+    "profile.importSampleContent",
+    async () => {
+      const key = sampleKey.parse(collection);
+      const c = await getAppContainer();
+      if ((await c.profile.listCollection(key)).length > 0) throw new ValidationError("This section already has items.");
+      const locale = (await getLocale()) === "vi" ? "vi" : "en";
+      const other = locale === "vi" ? "en" : "vi";
+      const { entityType, items } = sampleCollections[key];
+      const mine = items(locale);
+      const theirs = items(other);
+      const fields = translatableFields[entityType];
+      for (const [i, sample] of mine.entries()) {
+        const { id: _id, createdAt: _c, updatedAt: _u, ...input } = sample as Record<string, unknown>;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const saved = (await c.profile.saveCollectionItem(key, null, { ...input, sortOrder: i + 1 } as any)) as unknown as Record<string, unknown> & { id: string; isPublic: boolean };
+        const translation = theirs[i] as Record<string, unknown> | undefined;
+        const raw = Object.fromEntries(fields.map((f) => [`tr.${f}`, typeof translation?.[f] === "string" ? translation[f] : ""]));
+        scheduleTranslation(
+          c.translations,
+          { entityType, entityId: saved.id, sourceLocale: locale, sourceFields: pickFields(saved, fields), isPublic: saved.isPublic },
+          raw,
+          paths,
+        );
+      }
+      return { created: mine.length };
     },
     { revalidate: paths },
   );

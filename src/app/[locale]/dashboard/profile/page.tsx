@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PersistentTabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getAppContainer } from "@/infrastructure/container";
 import { deleteMessage, markMessageRead } from "@/modules/contact/presentation/actions";
-import { focusView, socialPlatforms } from "@/modules/profile/domain/profile";
+import { focusModeValue, focusView, socialPlatforms } from "@/modules/profile/domain/profile";
 import { saveProfile } from "@/modules/profile/presentation/actions";
 import { AssetUploads } from "@/modules/profile/presentation/asset-uploads";
 import { CollectionManager, type FieldConfig } from "@/modules/profile/presentation/collection-manager";
@@ -21,8 +21,23 @@ export default async function ProfilePage() {
   const c = await getTranslations("common");
   const tc = await getTranslations("contact");
   const format = await getFormatter();
-  const { profile, contact, user, translations } = await getAppContainer();
-  const [me, collections, inbox] = await Promise.all([profile.getProfile(), profile.listAllCollections(), contact.inbox(50)]);
+  const { profile, contact, user, translations, goals, learning } = await getAppContainer();
+  const [me, collections, inbox, focusLinks, goalList, tracks] = await Promise.all([
+    profile.getProfile(),
+    profile.listAllCollections(),
+    contact.inbox(50),
+    profile.focusLinksById(),
+    goals.list(),
+    learning.listTracks(),
+  ]);
+  // "Kind" choices for a focus area: manual target, ongoing, or a target synced from a goal / track.
+  const focusModes = [
+    { value: "target", label: t("focusModeManual") },
+    ...goalList.filter((g) => g.status !== "archived").map((g) => ({ value: `goal:${g.id}`, label: t("focusModeGoal", { name: g.title }) })),
+    ...tracks.map((tr) => ({ value: `learning_track:${tr.id}`, label: t("focusModeTrack", { name: tr.name }) })),
+    { value: "ongoing", label: t("focusKindOngoing") },
+  ];
+  const syncedHint = t("focusSyncedHint");
   const aiEnabled = translations.enabled;
   const byLocale = (i: { contentLocale: "en" | "vi" }) => i.contentLocale;
 
@@ -111,46 +126,55 @@ export default async function ProfilePage() {
       primary: "title",
       secondary: ["year"],
       fields: [{ name: "year", label: "Year", type: "number", required: true }, { name: "icon", label: "Icon (emoji)" }, ...textFields, ...visibility],
+      sample: true,
       translation: { fields: titleDescription, views: timelineViews },
     },
     interestAreas: {
       primary: "title",
       secondary: ["icon"],
       fields: [{ name: "icon", label: "Icon (emoji)", required: true }, { name: "progress", label: `${c("progress")} (optional)`, type: "number" }, ...textFields, ...visibility],
+      sample: true,
       translation: { fields: titleDescription, views: interestViews },
     },
     focusAreas: {
       primary: "title",
       secondary: ["summary"],
-      // List line: "Có đích · 6.5 → 7.5 · 55%" or "Liên tục · Software Engineer → Tech Lead".
+      // List line: "Có đích · 6.5 → 7.5 · 55%", "Đồng bộ Mục tiêu · 40%" or "Liên tục · now → next".
       items: collections.focusAreas.map((a) => {
-        const v = focusView(a);
+        const v = focusView(a, focusLinks[a.id]);
         const arrow = (from: string, to: string) => [from, to].filter(Boolean).join(" → ");
-        const summary = v.kind === "target" ? [t("focusKindTarget"), arrow(v.from, v.to), `${v.progress}%`] : [t("focusKindOngoing"), arrow(v.now, v.next)];
-        return { ...a, summary: summary.filter(Boolean).join(" · ") };
+        const kindLabel = v.kind === "ongoing" ? t("focusKindOngoing") : v.synced === "goal" ? t("focusSyncedGoal") : v.synced === "learning_track" ? t("focusSyncedTrack") : t("focusKindTarget");
+        const summary = v.kind === "target" ? [kindLabel, arrow(v.from, v.to), `${v.progress}%`] : [kindLabel, arrow(v.now, v.next)];
+        return { ...a, mode: focusModeValue(a), summary: summary.filter(Boolean).join(" · ") };
       }),
       fields: [
         { name: "title", label: c("title"), required: true },
         {
-          name: "kind",
+          name: "mode",
           label: t("focusKind"),
           type: "select",
           defaultValue: "target",
-          options: [
-            { value: "target", label: t("focusKindTarget") },
-            { value: "ongoing", label: t("focusKindOngoing") },
-          ],
-          dependsOn: { field: "kind", hints: { target: t("focusKindTargetHint"), ongoing: t("focusKindOngoingHint") } },
+          options: focusModes,
+          full: true,
+          dependsOn: {
+            field: "mode",
+            hints: Object.fromEntries(focusModes.map((m) => [m.value, m.value === "target" ? t("focusKindTargetHint") : m.value === "ongoing" ? t("focusKindOngoingHint") : syncedHint])),
+          },
         },
         {
           name: "currentLabel",
           label: t("focusNow"),
-          dependsOn: { field: "kind", hints: { target: t("focusNowTargetHint"), ongoing: t("focusNowOngoingHint") } },
+          dependsOn: { field: "mode", show: ["target", "ongoing"], hints: { target: t("focusNowTargetHint"), ongoing: t("focusNowOngoingHint") } },
         },
         {
           name: "targetLabel",
           label: t("focusGoal"),
-          dependsOn: { field: "kind", labels: { target: t("focusGoal"), ongoing: t("focusNext") }, hints: { target: t("focusGoalHint"), ongoing: t("focusNextHint") } },
+          dependsOn: {
+            field: "mode",
+            show: ["target", "ongoing"],
+            labels: { target: t("focusGoal"), ongoing: t("focusNext") },
+            hints: { target: t("focusGoalHint"), ongoing: t("focusNextHint") },
+          },
         },
         {
           name: "progress",
@@ -159,11 +183,12 @@ export default async function ProfilePage() {
           required: true,
           defaultValue: 0,
           hint: t("focusProgressHint"),
-          dependsOn: { field: "kind", show: ["target"] },
+          dependsOn: { field: "mode", show: ["target"] },
         },
         { name: "description", label: c("description"), type: "textarea" },
         ...visibility,
       ],
+      sample: true,
       translation: {
         fields: [
           { name: "title", label: c("title") },
@@ -176,7 +201,7 @@ export default async function ProfilePage() {
     },
   } satisfies Record<
     keyof typeof collections,
-    { primary: string; secondary: string[]; fields: FieldConfig[]; items?: unknown[]; translation?: { fields: TranslatedFieldConfig[]; views: Record<string, Record<string, TranslationView>> } }
+    { primary: string; secondary: string[]; fields: FieldConfig[]; items?: unknown[]; sample?: boolean; translation?: { fields: TranslatedFieldConfig[]; views: Record<string, Record<string, TranslationView>> } }
   >;
 
   const keys = Object.keys(config) as (keyof typeof config)[];
@@ -245,6 +270,7 @@ export default async function ProfilePage() {
               primary={config[k].primary}
               secondary={config[k].secondary}
               translation={(config[k] as { translation?: { fields: TranslatedFieldConfig[]; views: Record<string, Record<string, TranslationView>> } }).translation}
+              sample={(config[k] as { sample?: boolean }).sample}
               aiEnabled={aiEnabled}
               items={((config[k] as { items?: unknown[] }).items ?? collections[k]) as unknown as ({ id: string } & Record<string, unknown>)[]}
             />

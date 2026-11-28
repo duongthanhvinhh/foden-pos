@@ -113,7 +113,8 @@
     "closeAvatar": "Close",
     "focusNow": "Now",
     "focusNext": "Next",
-    "focusOngoing": "Ongoing"
+    "focusOngoing": "Ongoing",
+    "focusDue": "{progress}% · due {date}"
   },
   "contact": {
     "subject": "Subject",
@@ -479,7 +480,15 @@
     "focusGoalHint": "What you aim for, e.g. \"7.5\", \"Graduate\", \"HSK 4\".",
     "focusNext": "Next milestone",
     "focusNextHint": "The next step you are working towards, e.g. \"Senior / Tech Lead (2027)\".",
-    "focusProgressHint": "How far along you are from where you started to the target."
+    "focusProgressHint": "How far along you are from where you started to the target.",
+    "focusModeManual": "Target · typed by hand",
+    "focusModeGoal": "Target · synced from goal: {name}",
+    "focusModeTrack": "Target · synced from study track: {name}",
+    "focusSyncedHint": "Progress and numbers come from the selected item. Update it on the Goals / Learning page and the public site follows.",
+    "focusSyncedGoal": "Synced from goal",
+    "focusSyncedTrack": "Synced from study track",
+    "sampleHint": "The public site shows sample items for this section. Copy them here to edit each one instead of starting from scratch.",
+    "useSample": "Use the sample items as a starting point"
   },
   "translation": {
     "writtenIn": "Written in",

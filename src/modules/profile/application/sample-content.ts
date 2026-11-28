@@ -2,8 +2,9 @@ import type { ContentLocale } from "@/modules/translation/domain/translation";
 import type { FocusArea, InterestArea, TimelineEvent } from "@/modules/profile/domain/profile";
 
 /**
- * Fallback portfolio content shown until the owner fills the database (and for builds
- * without Supabase). Static, so it carries both languages itself.
+ * Sample portfolio content: shown on the public site until the owner fills the database (and for
+ * builds without Supabase), and importable from the dashboard as a starting point to edit.
+ * Static, so it carries both languages itself.
  */
 const stamp = { createdAt: "", updatedAt: "", sortOrder: 0, isPublic: true };
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -57,6 +58,8 @@ export const defaultFocusAreas = (locale: ContentLocale): FocusArea[] =>
     progress: f.kind === "target" ? f.progress : 0,
     currentLabel: pick(f.kind === "target" ? f.from : f.now, locale),
     targetLabel: pick(f.kind === "target" ? f.to : f.next, locale),
+    source: "manual" as const,
+    sourceId: null,
   }));
 
 export const defaultTimeline = (locale: ContentLocale): TimelineEvent[] =>

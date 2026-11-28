@@ -4,7 +4,8 @@ import { getAppContainer } from "@/infrastructure/container";
 import { createFormAction, runAction, uuidArg, withOptionalId } from "@/infrastructure/http/create-action";
 import { goalInputSchema, goalProgressInputSchema } from "../domain/goal";
 
-const paths = ["/dashboard", "/dashboard/goals", "/dashboard/analytics"];
+// "/" because a public focus area can show a goal's progress.
+const paths = ["/", "/dashboard", "/dashboard/goals", "/dashboard/analytics"];
 
 export const saveGoal = createFormAction(
   withOptionalId(goalInputSchema),

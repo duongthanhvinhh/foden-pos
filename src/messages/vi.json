@@ -113,7 +113,8 @@
     "closeAvatar": "Đóng",
     "focusNow": "Hiện tại",
     "focusNext": "Tiếp theo",
-    "focusOngoing": "Liên tục"
+    "focusOngoing": "Liên tục",
+    "focusDue": "{progress}% · hạn {date}"
   },
   "contact": {
     "subject": "Chủ đề",
@@ -479,7 +480,15 @@
     "focusGoalHint": "Đích cần đạt, ví dụ \"7.5\", \"Tốt nghiệp\", \"HSK 4\".",
     "focusNext": "Mốc tiếp theo",
     "focusNextHint": "Bước kế tiếp hướng tới, ví dụ \"Senior / Tech Lead (2027)\".",
-    "focusProgressHint": "Đã đi được bao nhiêu phần trăm chặng đường từ lúc bắt đầu tới mục tiêu."
+    "focusProgressHint": "Đã đi được bao nhiêu phần trăm chặng đường từ lúc bắt đầu tới mục tiêu.",
+    "focusModeManual": "Có đích · nhập tay",
+    "focusModeGoal": "Có đích · đồng bộ Mục tiêu: {name}",
+    "focusModeTrack": "Có đích · đồng bộ Học tập: {name}",
+    "focusSyncedHint": "Tiến độ và con số tự lấy từ mục đã chọn. Cập nhật ở trang Mục tiêu / Học tập là trang công khai đổi theo.",
+    "focusSyncedGoal": "Đồng bộ Mục tiêu",
+    "focusSyncedTrack": "Đồng bộ Học tập",
+    "sampleHint": "Trang công khai đang hiện dữ liệu mẫu cho mục này. Chép dữ liệu mẫu vào đây để sửa từng mục, thay vì nhập lại từ đầu.",
+    "useSample": "Dùng dữ liệu mẫu làm điểm bắt đầu"
   },
   "translation": {
     "writtenIn": "Viết bằng",

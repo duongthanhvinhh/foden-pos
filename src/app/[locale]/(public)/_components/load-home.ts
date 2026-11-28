@@ -6,7 +6,7 @@ import type { BlogPostSummary } from "@/modules/blog/domain/blog";
 import type { LearningTrack } from "@/modules/learning/domain/learning";
 import type { PublicPortfolio } from "@/modules/profile/domain/profile";
 import type { ContentLocale } from "@/modules/translation/domain/translation";
-import { defaultFocusAreas, defaultInterestAreas, defaultTimeline } from "./defaults";
+import { defaultFocusAreas, defaultInterestAreas, defaultTimeline } from "@/modules/profile/application/sample-content";
 
 const log = createLogger("home");
 
@@ -20,6 +20,7 @@ const emptyPortfolio: PublicPortfolio = {
   timelineEvents: [],
   interestAreas: [],
   focusAreas: [],
+  focusLinks: {},
 };
 
 export interface HomeData {

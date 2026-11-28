@@ -3,7 +3,6 @@
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { ConfirmButton } from "@/components/shared/action-button";
 import { Field, FieldGrid } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { EmptyState } from "@/components/shared/page-header";
@@ -12,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { TranslationView } from "@/modules/translation/domain/translation";
 import { TranslationFields, type TranslatedFieldConfig } from "@/modules/translation/presentation/translation-fields";
-import { deleteCollectionItem, saveCollectionItem } from "./actions";
+import { ActionButton, ConfirmButton } from "@/components/shared/action-button";
+import { deleteCollectionItem, importSampleContent, saveCollectionItem } from "./actions";
 
 export interface FieldConfig {
   name: string;
@@ -43,6 +43,7 @@ export function CollectionManager({
   secondary,
   translation,
   aiEnabled = false,
+  sample = false,
 }: {
   collection: string;
   title: string;
@@ -53,6 +54,8 @@ export function CollectionManager({
   /** Present for collections whose text is published bilingually (written once, auto-translated). */
   translation?: { fields: TranslatedFieldConfig[]; views: Record<string, Record<string, TranslationView>> };
   aiEnabled?: boolean;
+  /** Offer to copy the public site's sample items in while the collection is empty. */
+  sample?: boolean;
 }) {
   const t = useTranslations("common");
   const tp = useTranslations("profile");
@@ -78,7 +81,19 @@ export function CollectionManager({
         </FormDialog>
       </div>
       {items.length === 0 ? (
-        <EmptyState title={tp("empty")} />
+        sample ? (
+          <EmptyState
+            title={tp("empty")}
+            description={tp("sampleHint")}
+            action={
+              <ActionButton size="sm" variant="outline" action={() => importSampleContent(collection)}>
+                {tp("useSample")}
+              </ActionButton>
+            }
+          />
+        ) : (
+          <EmptyState title={tp("empty")} />
+        )
       ) : (
         <Card className="divide-y">
           {items.map((item) => (

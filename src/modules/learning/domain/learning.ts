@@ -118,6 +118,20 @@ export function subjectCompletion(subjects: readonly LearningSubject[]): number 
  */
 export function trackProgress(track: LearningTrack, subjects: readonly LearningSubject[] = []): number {
   if (track.kind === "masters" && subjects.length > 0) return subjectCompletion(subjects);
+  return scoreProgress(track);
+}
+
+/** Same rule from aggregated numbers (e.g. read through a database function). */
+export function trackProgressFromTotals(
+  track: Pick<LearningTrack, "kind" | "currentScore" | "targetScore" | "baselineScore" | "progress">,
+  creditsDone: number,
+  creditsTotal: number,
+): number {
+  if (track.kind === "masters" && creditsTotal > 0) return Math.round((creditsDone / creditsTotal) * 100);
+  return scoreProgress(track);
+}
+
+function scoreProgress(track: Pick<LearningTrack, "currentScore" | "targetScore" | "baselineScore" | "progress">): number {
   const { currentScore: cur, targetScore: target } = track;
   const baseline = track.baselineScore ?? 0;
   if (cur !== null && target !== null && target > baseline) {

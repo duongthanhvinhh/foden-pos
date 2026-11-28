@@ -2,6 +2,7 @@ import { z } from "zod";
 import { entityBase, nullableString } from "@/core/entity";
 import type { CrudRepository } from "@/core/repository";
 import { fd } from "@/core/validation";
+import { trackProgressFromTotals, type LearningTrack } from "@/modules/learning/domain/learning";
 import { contentLocaleSchema, type TranslatableEntity } from "@/modules/translation/domain/translation";
 
 // ───────────────────────────── Profile (aggregate root) ─────────────────────────────
@@ -204,42 +205,125 @@ export const interestAreaInputSchema = z.object({
 export const focusKinds = ["target", "ongoing"] as const;
 export type FocusKind = (typeof focusKinds)[number];
 
+/** Where a target's progress comes from: typed by hand, or live from a goal / learning track. */
+export const focusSources = ["manual", "goal", "learning_track"] as const;
+export type FocusSource = (typeof focusSources)[number];
+
 export const focusAreaSchema = z.object({
   ...entityBase,
-  // Defaults keep rows readable before migration 0012 adds the columns.
+  // Defaults keep rows readable before migrations 0012/0014 add the columns.
   kind: z.enum(focusKinds).default("target"),
   /** target: where you are ("6.5", "4/12 courses"); ongoing: what you do now. */
   currentLabel: z.string().default(""),
   /** target: the goal ("7.5", "12 courses"); ongoing: the next milestone. */
   targetLabel: z.string().default(""),
+  source: z.enum(focusSources).default("manual"),
+  sourceId: z.string().uuid().nullable().default(null),
   progress: z.number().int(),
   ...translatableEntity,
   ...sortAndVisibility,
 });
+
+/**
+ * The form's single "Kind" select: "target" (manual), "ongoing", "goal:<id>" or
+ * "learning_track:<id>" (a target synced from that record).
+ */
+export function parseFocusMode(value: unknown): { kind: FocusKind; source: FocusSource; sourceId: string | null } | null {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (raw === "" || raw === "target") return { kind: "target", source: "manual", sourceId: null };
+  if (raw === "ongoing") return { kind: "ongoing", source: "manual", sourceId: null };
+  const [source, id = ""] = raw.split(":");
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if ((source === "goal" || source === "learning_track") && uuid.test(id)) return { kind: "target", source, sourceId: id };
+  return null;
+}
+
+export const focusModeValue = (a: Pick<FocusArea, "kind" | "source" | "sourceId">): string =>
+  a.kind === "ongoing" ? "ongoing" : a.source === "manual" || !a.sourceId ? "target" : `${a.source}:${a.sourceId}`;
+
 export const focusAreaInputSchema = z
   .object({
-    kind: z.enum(focusKinds).default("target"),
+    mode: z.unknown().optional(),
     currentLabel: fd.textOrEmpty(200),
     targetLabel: fd.textOrEmpty(200),
-    // Only meaningful for `target`; an ongoing area stores 0.
+    // Only typed for a manual target; synced and ongoing areas store 0.
     progress: fd.optionalInt(0, 100),
     ...translatableInput,
     ...sortAndVisibilityInput,
   })
-  .superRefine((v, ctx) => {
-    if (v.kind === "target" && v.progress === null) ctx.addIssue({ code: "custom", path: ["progress"], message: "Required for a goal with a target" });
-    if (v.kind === "ongoing" && !v.currentLabel) ctx.addIssue({ code: "custom", path: ["currentLabel"], message: "Describe what you are doing now" });
-  })
-  .transform((v) => ({ ...v, progress: v.kind === "target" ? (v.progress ?? 0) : 0 }));
+  .transform((v, ctx) => {
+    const mode = parseFocusMode(v.mode);
+    if (!mode) {
+      ctx.addIssue({ code: "custom", path: ["mode"], message: "Invalid kind" });
+      return z.NEVER;
+    }
+    const manualTarget = mode.kind === "target" && mode.source === "manual";
+    if (manualTarget && v.progress === null) ctx.addIssue({ code: "custom", path: ["progress"], message: "Required for a goal with a target" });
+    if (mode.kind === "ongoing" && !v.currentLabel) ctx.addIssue({ code: "custom", path: ["currentLabel"], message: "Describe what you are doing now" });
+    const { mode: _mode, ...rest } = v;
+    return { ...rest, ...mode, progress: manualTarget ? (v.progress ?? 0) : 0 };
+  });
+
+/** Live data behind a synced focus area (read through the `public_focus_links` function). */
+export interface FocusLink {
+  focusId: string;
+  source: "goal" | "learning_track";
+  goal: { progress: number; status: string; targetDate: string | null } | null;
+  track: {
+    kind: LearningTrack["kind"];
+    currentLevel: string | null;
+    targetLevel: string | null;
+    currentScore: number | null;
+    targetScore: number | null;
+    baselineScore: number | null;
+    progress: number;
+    creditsDone: number;
+    creditsTotal: number;
+  } | null;
+}
+
+export interface FocusLinkReader {
+  forOwner(ownerId: string): Promise<FocusLink[]>;
+}
 
 export type FocusView =
-  | { kind: "target"; progress: number; from: string; to: string }
+  | { kind: "target"; progress: number; from: string; to: string; synced: FocusSource; due: string | null }
   | { kind: "ongoing"; now: string; next: string };
 
-/** How a focus area is presented: a measurable bar, or "now → next milestone". */
-export function focusView(area: Pick<FocusArea, "kind" | "progress" | "currentLabel" | "targetLabel">): FocusView {
+const clampPct = (n: number) => Math.min(100, Math.max(0, Math.round(n)));
+const scoreLabel = (level: string | null, score: number | null) => level?.trim() || (score !== null ? String(score) : "");
+
+/**
+ * How a focus area is presented: a measurable bar, or "now → next milestone". A synced target
+ * takes its numbers from the linked goal or track; when the link is missing (deleted, private)
+ * it falls back to what was typed in the form.
+ */
+export function focusView(
+  area: Pick<FocusArea, "kind" | "progress" | "currentLabel" | "targetLabel"> & Partial<Pick<FocusArea, "source">>,
+  link?: FocusLink | null,
+): FocusView {
   if (area.kind === "ongoing") return { kind: "ongoing", now: area.currentLabel.trim(), next: area.targetLabel.trim() };
-  return { kind: "target", progress: Math.min(100, Math.max(0, Math.round(area.progress))), from: area.currentLabel.trim(), to: area.targetLabel.trim() };
+  const manual = { kind: "target" as const, progress: clampPct(area.progress), from: area.currentLabel.trim(), to: area.targetLabel.trim(), synced: "manual" as const, due: null };
+  if (!link || area.source === "manual" || area.source === undefined) return manual;
+  if (link.source === "goal" && link.goal) {
+    const done = link.goal.status === "completed";
+    return { kind: "target", progress: done ? 100 : clampPct(link.goal.progress), from: "", to: "", synced: "goal", due: done ? null : link.goal.targetDate };
+  }
+  if (link.source === "learning_track" && link.track) {
+    const t = link.track;
+    const progress = trackProgressFromTotals(t, t.creditsDone, t.creditsTotal);
+    const masters = t.kind === "masters" && t.creditsTotal > 0;
+    return {
+      kind: "target",
+      progress: clampPct(progress),
+      // Master's: credits done/total; score tracks: level or score, current → target.
+      from: masters ? `${t.creditsDone}/${t.creditsTotal}` : scoreLabel(t.currentLevel, t.currentScore) || manual.from,
+      to: masters ? "" : scoreLabel(t.targetLevel, t.targetScore) || manual.to,
+      synced: "learning_track",
+      due: null,
+    };
+  }
+  return manual;
 }
 
 export type Education = z.infer<typeof educationSchema>;
@@ -284,4 +368,6 @@ export interface PublicPortfolio {
   timelineEvents: TimelineEvent[];
   interestAreas: InterestArea[];
   focusAreas: FocusArea[];
+  /** Live goal/track data for synced focus areas, by focus area id. */
+  focusLinks: Record<string, FocusLink>;
 }
