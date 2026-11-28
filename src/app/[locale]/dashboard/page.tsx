@@ -28,7 +28,8 @@ export default async function DashboardHome() {
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: clock.timeZone }).format(clock.now()));
   const greeting = hour < 12 ? t("greetingMorning") : hour < 18 ? t("greetingAfternoon") : t("greetingEvening");
   const time = (iso: string) => format.dateTime(new Date(iso), { hour: "2-digit", minute: "2-digit", timeZone: clock.timeZone });
-  const firstName = me?.fullName.split(" ").at(-1) ?? "";
+  // The full name is stored given-name first ("Foden Duong"), so greet with the first word.
+  const firstName = me?.fullName.trim().split(/\s+/)[0] ?? "";
 
   return (
     <div className="flex flex-col gap-8">
