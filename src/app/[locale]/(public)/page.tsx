@@ -2,7 +2,7 @@ import { routing } from "@/i18n/routing";
 import { setRequestLocale } from "next-intl/server";
 import { siteUrl } from "@/infrastructure/env";
 import { loadHome } from "./_components/load-home";
-import { About, AreasOfInterest, Contact, CurrentFocus, Hero, Journey, LearningPreview, LatestPosts } from "./_components/sections";
+import { About, AreasOfInterest, Contact, CurrentFocus, Hero, Journey, LatestPosts, StudyEffortSection } from "./_components/sections";
 
 export const revalidate = 3600;
 
@@ -16,7 +16,7 @@ export function generateStaticParams() {
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { portfolio, tracks, weekly, posts } = await loadHome(locale === "vi" ? "vi" : "en");
+  const { portfolio, effort, posts } = await loadHome(locale === "vi" ? "vi" : "en");
   const p = portfolio.profile;
 
   const jsonLd = {
@@ -39,7 +39,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <AreasOfInterest areas={portfolio.interestAreas} />
       <CurrentFocus areas={portfolio.focusAreas} links={portfolio.focusLinks} />
       <Journey events={portfolio.timelineEvents} />
-      {tracks.length > 0 ? <LearningPreview tracks={tracks} weekly={weekly} /> : null}
+      {effort.weeks.some((w) => w.minutes > 0) ? <StudyEffortSection effort={effort} /> : null}
       <LatestPosts posts={posts} />
       <Contact portfolio={portfolio} />
     </>

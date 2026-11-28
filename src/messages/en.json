@@ -97,9 +97,9 @@
     "focusTitle": "Current focus",
     "focusSubtitle": "Where my time and energy go right now.",
     "journeyTitle": "Life journey",
-    "learningTitle": "Learning dashboard",
-    "learningSubtitle": "Live numbers from my private learning tracker.",
-    "weeklyStudy": "Study time, last 4 weeks",
+    "learningTitle": "Study log",
+    "learningSubtitle": "How much and how regularly I study, live from my private tracker. Progress toward each goal is under Current focus.",
+    "weeklyStudy": "Study time per week, last 8 weeks",
     "contactTitle": "Get in touch",
     "contactSubtitle": "Questions, collaboration or just a hello. I read every message.",
     "age": "{age} years old",
@@ -114,7 +114,14 @@
     "focusNow": "Now",
     "focusNext": "Next",
     "focusOngoing": "Ongoing",
-    "focusDue": "{progress}% · due {date}"
+    "focusDue": "{progress}% · due {date}",
+    "effortLast28": "Last 4 weeks",
+    "effortWeeklyAverage": "Weekly average",
+    "effortActiveDays": "Days studied",
+    "effortActiveDaysValue": "{days}/28",
+    "effortStreak": "Current streak",
+    "effortStreakValue": "{count, plural, =0 {—} one {# day} other {# days}}",
+    "effortThisWeek": "this week so far"
   },
   "contact": {
     "subject": "Subject",

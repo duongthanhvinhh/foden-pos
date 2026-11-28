@@ -7,7 +7,6 @@ import { LlmTranslator } from "@/infrastructure/ai/llm-translator";
 import { createLogger } from "@/infrastructure/logger";
 import { env, isSupabaseConfigured } from "@/infrastructure/env";
 import { sanitizeRichText } from "@/infrastructure/html/sanitize";
-import { SupabaseCrudRepository } from "@/infrastructure/supabase/repository";
 import { createSupabasePublicClient, createSupabaseServerClient } from "@/infrastructure/supabase/server";
 import { AssistantService, InsightService } from "@/modules/ai/application/assistant.service";
 import { ToolExecutor } from "@/modules/ai/application/tools";
@@ -26,7 +25,6 @@ import { createHabitRepository, SupabaseHabitLogRepository, SupabaseLinkedActivi
 import { KnowledgeService } from "@/modules/knowledge/application/knowledge.service";
 import { createNoteCategoryRepository, SupabaseNoteRepository } from "@/modules/knowledge/infrastructure/note.repository";
 import { LearningService } from "@/modules/learning/application/learning.service";
-import { learningTrackSchema, type LearningTrack } from "@/modules/learning/domain/learning";
 import {
   createLearningLogRepository,
   createLearningSubjectRepository,
@@ -41,7 +39,6 @@ import { SettingsService } from "@/modules/settings/application/settings.service
 import { SupabaseSettingsRepository } from "@/modules/settings/infrastructure/settings.repository";
 import { SportService } from "@/modules/sports/application/sport.service";
 import { TranslationService } from "@/modules/translation/application/translation.service";
-import type { ContentLocale } from "@/modules/translation/domain/translation";
 import { SupabaseTranslationRepository } from "@/modules/translation/infrastructure/translation.repository";
 import {
   createSportMetricRepository,
@@ -142,15 +139,12 @@ export const getPublicContainer = cache(() => {
     return null;
   }
   const db = createSupabasePublicClient();
-  const tracks = new SupabaseCrudRepository<LearningTrack, never>(db, "learning_tracks", learningTrackSchema, "Learning track");
   // Read-only: anonymous visitors see stored translations of public content; nothing is translated here.
   const translations = new TranslationService(new SupabaseTranslationRepository(db), null, sanitizeRichText);
   return {
     ownerId,
     portfolio: new PortfolioQuery(new SupabaseProfileRepository(db), supabaseCollectionRepositories(db), translations, ownerId, new SupabaseFocusLinkReader(db)),
     blog: new SupabasePublicBlogReader(db, ownerId, translations),
-    learningTracks: async (locale: ContentLocale) =>
-      translations.localize("learning_track", await tracks.list({ where: { userId: ownerId }, orderBy: [{ field: "sortOrder" }] }), locale, (t) => t.contentLocale),
     studyMinutes: (days: number) => fetchPublicStudyMinutes(db, ownerId, days),
     contact: new ContactService(new SupabaseContactRepository(db), ownerId),
   };

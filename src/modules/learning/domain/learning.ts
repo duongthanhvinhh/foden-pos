@@ -144,6 +144,51 @@ function scoreProgress(track: Pick<LearningTrack, "currentScore" | "targetScore"
   return track.progress;
 }
 
+/**
+ * Study effort as shown on the public site: how much and how consistently the owner studies,
+ * built only from daily totals (no track, note or activity detail). Progress toward each goal
+ * lives in Current Focus, so this deliberately has no percentages.
+ */
+export interface StudyEffort {
+  /** Oldest first; the last week is the current, unfinished one. */
+  weeks: { start: IsoDate; minutes: number }[];
+  last28Days: number;
+  weeklyAverage: number;
+  activeDays28: number;
+  /** Consecutive days with study up to today; today not counted against it until it ends. */
+  streak: number;
+}
+
+export function studyEffort(days: readonly Pick<LearningLog, "loggedOn" | "minutes">[], today: IsoDate, weekCount = 8): StudyEffort {
+  const byDay = new Map<string, number>();
+  for (const d of days) if (d.loggedOn <= today) byDay.set(d.loggedOn, (byDay.get(d.loggedOn) ?? 0) + d.minutes);
+
+  const thisWeek = startOfWeek(today);
+  const weeks = Array.from({ length: weekCount }, (_, i) => {
+    const start = addDays(thisWeek, -7 * (weekCount - 1 - i));
+    let minutes = 0;
+    for (let d = 0; d < 7; d += 1) minutes += byDay.get(addDays(start, d)) ?? 0;
+    return { start, minutes };
+  });
+
+  let last28 = 0;
+  let active = 0;
+  for (let i = 0; i < 28; i += 1) {
+    const m = byDay.get(addDays(today, -i)) ?? 0;
+    last28 += m;
+    if (m > 0) active += 1;
+  }
+
+  let streak = 0;
+  let day = (byDay.get(today) ?? 0) > 0 ? today : addDays(today, -1);
+  while ((byDay.get(day) ?? 0) > 0) {
+    streak += 1;
+    day = addDays(day, -1);
+  }
+
+  return { weeks, last28Days: last28, weeklyAverage: Math.round(last28 / 4), activeDays28: active, streak };
+}
+
 export interface StudyTotals {
   today: number;
   week: number;

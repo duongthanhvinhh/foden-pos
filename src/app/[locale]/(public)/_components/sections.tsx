@@ -1,7 +1,7 @@
 import { ArrowRight, Download, Mail, MapPin } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { formatMinutes } from "@/core/utils";
+import { cn, formatMinutes } from "@/core/utils";
 import { FacebookIcon, GithubIcon, LinkedinIcon, XIcon, YoutubeIcon } from "@/components/ui/brand-icons";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { Link } from "@/i18n/navigation";
 import type { BlogPostSummary } from "@/modules/blog/domain/blog";
 import { ContactForm } from "@/modules/contact/presentation/contact-form";
 import { AvatarViewer } from "./avatar-viewer";
-import { trackProgress, type LearningTrack } from "@/modules/learning/domain/learning";
+import type { StudyEffort } from "@/modules/learning/domain/learning";
 import { ageOn, focusView, type PublicPortfolio, type SocialLink } from "@/modules/profile/domain/profile";
 
 const DEFAULT_TAGLINE = "An IT guy - only turning on YOLO mode if the situation deserves it.";
@@ -279,38 +279,64 @@ export function Journey({ events }: { events: PublicPortfolio["timelineEvents"] 
   );
 }
 
-export function LearningPreview({ tracks, weekly }: { tracks: LearningTrack[]; weekly: { label: string; minutes: number }[] }) {
+/**
+ * Effort only: how much and how regularly the owner studies (daily totals from the private tracker).
+ * Progress toward each goal is shown once, in Current Focus.
+ */
+export function StudyEffortSection({ effort }: { effort: StudyEffort }) {
   const t = useTranslations("home");
-  const max = Math.max(1, ...weekly.map((w) => w.minutes));
+  const format = useFormatter();
+  const max = Math.max(1, ...effort.weeks.map((w) => w.minutes));
+  const weekLabel = (start: string) => format.dateTime(new Date(`${start}T00:00:00Z`), { day: "2-digit", month: "2-digit", timeZone: "UTC" });
+  const stats = [
+    { label: t("effortLast28"), value: formatMinutes(effort.last28Days) },
+    { label: t("effortWeeklyAverage"), value: formatMinutes(effort.weeklyAverage) },
+    { label: t("effortActiveDays"), value: t("effortActiveDaysValue", { days: effort.activeDays28 }) },
+    { label: t("effortStreak"), value: t("effortStreakValue", { count: effort.streak }) },
+  ];
+  const lastIndex = effort.weeks.length - 1;
+
   return (
     <SectionShell id="learning" title={t("learningTitle")} subtitle={t("learningSubtitle")}>
-      <div className="grid gap-4 lg:grid-cols-4">
-        {tracks.map((track) => {
-          const progress = trackProgress(track);
-          return (
-            <Card key={track.id} className="p-5">
-              <p className="text-sm font-medium">{track.name}</p>
-              <p className="mt-3 text-2xl font-semibold tabular-nums">{progress}%</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {track.currentLevel ?? "—"} → {track.targetLevel ?? "—"}
-              </p>
-              <Progress value={progress} className="mt-4" label={track.name} />
-            </Card>
-          );
-        })}
-        <Card className="p-5 lg:col-span-1">
-          <p className="text-sm font-medium">{t("weeklyStudy")}</p>
-          <div className="mt-4 flex h-24 items-end gap-2" role="img" aria-label={weekly.map((w) => `${w.label}: ${formatMinutes(w.minutes)}`).join(", ")}>
-            {weekly.map((w) => (
-              <div key={w.label} className="flex flex-1 flex-col items-center gap-1">
-                <div className="w-full rounded-md bg-primary/85" style={{ height: `${Math.max(4, (w.minutes / max) * 80)}px` }} />
-                <span className="text-[10px] text-muted-foreground">{w.label}</span>
-              </div>
-            ))}
-          </div>
-          <p className="mt-3 text-xs text-muted-foreground">{formatMinutes(weekly.reduce((s, w) => s + w.minutes, 0))}</p>
-        </Card>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {stats.map((s) => (
+          <Card key={s.label} className="p-5">
+            <p className="text-xs text-muted-foreground">{s.label}</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums">{s.value}</p>
+          </Card>
+        ))}
       </div>
+      <Card className="mt-4 p-5">
+        <p className="text-sm font-medium">{t("weeklyStudy")}</p>
+        <ul className="mt-6 flex h-40 items-end gap-2 border-b border-border sm:gap-3" aria-label={t("weeklyStudy")}>
+          {effort.weeks.map((w, i) => {
+            const current = i === lastIndex;
+            const text = `${weekLabel(w.start)}: ${formatMinutes(w.minutes)}${current ? ` (${t("effortThisWeek")})` : ""}`;
+            return (
+              <li key={w.start} className="group relative flex h-full flex-1 items-end justify-center" tabIndex={0} aria-label={text}>
+                <span
+                  className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-sm group-hover:block group-focus-visible:block"
+                  aria-hidden
+                >
+                  {text}
+                </span>
+                <span
+                  className={cn("w-full max-w-10 rounded-t-[4px] transition-opacity group-hover:opacity-80", current ? "bg-primary/45" : "bg-primary")}
+                  style={{ height: w.minutes > 0 ? `${Math.max(3, (w.minutes / max) * 100)}%` : "0" }}
+                  aria-hidden
+                />
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-2 flex gap-2 sm:gap-3" aria-hidden>
+          {effort.weeks.map((w) => (
+            <span key={w.start} className="flex-1 text-center text-[10px] text-muted-foreground tabular-nums">
+              {weekLabel(w.start)}
+            </span>
+          ))}
+        </div>
+      </Card>
     </SectionShell>
   );
 }

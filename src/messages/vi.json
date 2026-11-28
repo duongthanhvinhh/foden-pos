@@ -97,9 +97,9 @@
     "focusTitle": "Trọng tâm hiện tại",
     "focusSubtitle": "Nơi tôi đang dành thời gian và năng lượng.",
     "journeyTitle": "Hành trình",
-    "learningTitle": "Bảng học tập",
-    "learningSubtitle": "Số liệu trực tiếp từ hệ thống theo dõi học tập cá nhân.",
-    "weeklyStudy": "Thời gian học, 4 tuần gần nhất",
+    "learningTitle": "Nhật ký học tập",
+    "learningSubtitle": "Mình học bao nhiêu và đều đặn thế nào, số liệu trực tiếp từ hệ thống theo dõi cá nhân. Tiến độ từng mục tiêu nằm ở phần Trọng tâm hiện tại.",
+    "weeklyStudy": "Thời gian học mỗi tuần, 8 tuần gần nhất",
     "contactTitle": "Liên hệ",
     "contactSubtitle": "Câu hỏi, hợp tác hay chỉ là lời chào. Tôi đọc mọi tin nhắn.",
     "age": "{age} tuổi",
@@ -114,7 +114,14 @@
     "focusNow": "Hiện tại",
     "focusNext": "Tiếp theo",
     "focusOngoing": "Liên tục",
-    "focusDue": "{progress}% · hạn {date}"
+    "focusDue": "{progress}% · hạn {date}",
+    "effortLast28": "4 tuần gần nhất",
+    "effortWeeklyAverage": "Trung bình mỗi tuần",
+    "effortActiveDays": "Số ngày có học",
+    "effortActiveDaysValue": "{days}/28",
+    "effortStreak": "Chuỗi ngày học",
+    "effortStreakValue": "{count, plural, =0 {—} other {# ngày}}",
+    "effortThisWeek": "tuần này, chưa hết tuần"
   },
   "contact": {
     "subject": "Chủ đề",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { localizeEntity, translatableFields, type TranslationRecord } from "@/modules/translation/domain/translation";
-import { computeGpa, studyTotals, subjectCompletion, toFourPointScale, trackProgress, learningTrackSchema, type LearningSubject, type LearningTrack } from "./learning";
+import { computeGpa, studyTotals, subjectCompletion, toFourPointScale, trackProgress, learningTrackSchema, studyEffort, type LearningSubject, type LearningTrack } from "./learning";
 
 const base = { id: "00000000-0000-4000-8000-000000000001", createdAt: "", updatedAt: "" };
 const subject = (o: Partial<LearningSubject>): LearningSubject => ({ ...base, trackId: base.id, name: "S", credits: 3, grade: null, status: "planned", semester: null, ...o });
@@ -77,5 +77,35 @@ describe("track level labels", () => {
   it("rows saved before the column existed read as English", () => {
     const { contentLocale: _omit, ...row } = track({});
     expect(learningTrackSchema.parse(row).contentLocale).toBe("en");
+  });
+});
+
+describe("public study effort", () => {
+  const today = "2026-11-28"; // a Saturday; the week starts on Monday 2026-11-23
+  const log = (loggedOn: string, minutes: number) => ({ loggedOn, minutes });
+
+  it("totals the last 4 weeks and counts the days studied", () => {
+    const e = studyEffort([log("2026-11-28", 30), log("2026-11-28", 15), log("2026-11-20", 60), log("2026-11-01", 45), log("2026-10-31", 999)], today);
+    expect(e.last28Days).toBe(150);
+    expect(e.activeDays28).toBe(3);
+    expect(e.weeklyAverage).toBe(38);
+  });
+
+  it("buckets weeks oldest first, ending with the current week", () => {
+    const e = studyEffort([log("2026-11-23", 20), log("2026-11-22", 40), log("2026-10-05", 10)], today, 8);
+    expect(e.weeks).toHaveLength(8);
+    expect(e.weeks.at(-1)).toEqual({ start: "2026-11-23", minutes: 20 });
+    expect(e.weeks.at(-2)).toEqual({ start: "2026-11-16", minutes: 40 });
+    expect(e.weeks[0]).toEqual({ start: "2026-10-05", minutes: 10 });
+  });
+
+  it("a streak survives a today without study yet, and breaks on a missed day", () => {
+    expect(studyEffort([log("2026-11-27", 10), log("2026-11-26", 10), log("2026-11-24", 10)], today).streak).toBe(2);
+    expect(studyEffort([log("2026-11-28", 10), log("2026-11-27", 10)], today).streak).toBe(2);
+    expect(studyEffort([log("2026-11-26", 10)], today).streak).toBe(0);
+  });
+
+  it("ignores future-dated logs", () => {
+    expect(studyEffort([log("2026-11-29", 50)], today)).toMatchObject({ last28Days: 0, streak: 0 });
   });
 });
