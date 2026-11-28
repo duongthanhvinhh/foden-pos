@@ -30,8 +30,9 @@ export class ProfileService {
     return this.profiles.update(this.userId, input);
   }
 
-  setAvatar(url: string | null): Promise<Profile> {
-    return this.profiles.update(this.userId, { avatarUrl: url });
+  /** `url` is the cropped avatar; `originalUrl` the full photo it was cropped from. */
+  setAvatar(url: string | null, originalUrl: string | null = null): Promise<Profile> {
+    return this.profiles.update(this.userId, { avatarUrl: url, avatarOriginalUrl: originalUrl });
   }
 
   setCv(url: string | null): Promise<Profile> {

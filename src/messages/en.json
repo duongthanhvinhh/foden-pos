@@ -107,7 +107,10 @@
     "placeholderName": "Your Name",
     "latestPostsTitle": "Latest posts",
     "latestPostsEmpty": "No posts published yet.",
-    "allPosts": "All posts"
+    "allPosts": "All posts",
+    "viewAvatar": "View {name}'s profile photo",
+    "avatarDescription": "{name}'s full, uncropped photo.",
+    "closeAvatar": "Close"
   },
   "contact": {
     "subject": "Subject",
@@ -440,7 +443,18 @@
     "focusAreas": "Current focus",
     "messages": "Messages",
     "empty": "Nothing added yet.",
-    "taglineHint": "Your slogan. Always shown in English on both language versions of the site."
+    "taglineHint": "Your slogan. Always shown in English on both language versions of the site.",
+    "cropTitle": "Crop profile photo",
+    "cropHint": "The circle is what shows as your avatar. Drag to position, use the slider or scroll to zoom. Visitors who click the avatar see the whole original photo.",
+    "cropSave": "Save photo",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "rotate": "Rotate 90°",
+    "avatarSaved": "Profile photo updated.",
+    "avatarFailed": "Could not upload the photo.",
+    "avatarNotImage": "Please choose an image file.",
+    "avatarTooLarge": "The image is larger than {mb} MB."
   },
   "translation": {
     "writtenIn": "Written in",

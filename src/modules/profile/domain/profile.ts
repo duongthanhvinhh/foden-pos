@@ -14,7 +14,10 @@ export const profileSchema = z.object({
   careerSummary: z.string(),
   /** Language the owner wrote the text fields in; the other language is machine-translated. */
   contentLocale: contentLocaleSchema,
+  /** The owner's crop, shown in the round avatar. */
   avatarUrl: nullableString,
+  /** The full, uncropped photo, shown when a visitor opens the avatar (migration 0011). */
+  avatarOriginalUrl: nullableString.default(null),
   cvUrl: nullableString,
   email: nullableString,
   phone: nullableString,
@@ -43,7 +46,7 @@ export type ProfileInput = z.infer<typeof profileInputSchema>;
 
 export interface ProfileRepository {
   get(id: string): Promise<Profile | null>;
-  update(id: string, input: Partial<ProfileInput & { avatarUrl: string | null; cvUrl: string | null }>): Promise<Profile>;
+  update(id: string, input: Partial<ProfileInput & { avatarUrl: string | null; avatarOriginalUrl: string | null; cvUrl: string | null }>): Promise<Profile>;
 }
 
 export function ageOn(birthDate: string | null, today: Date = new Date()): number | null {

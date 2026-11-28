@@ -1,5 +1,4 @@
 import { ArrowRight, Download, Mail, MapPin } from "lucide-react";
-import Image from "next/image";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { formatMinutes } from "@/core/utils";
@@ -12,6 +11,7 @@ import { HeroBackground, Reveal } from "@/components/shared/motion";
 import { Link } from "@/i18n/navigation";
 import type { BlogPostSummary } from "@/modules/blog/domain/blog";
 import { ContactForm } from "@/modules/contact/presentation/contact-form";
+import { AvatarViewer } from "./avatar-viewer";
 import { trackProgress, type LearningTrack } from "@/modules/learning/domain/learning";
 import { ageOn, type PublicPortfolio, type SocialLink } from "@/modules/profile/domain/profile";
 
@@ -83,7 +83,7 @@ export function Hero({ portfolio }: { portfolio: PublicPortfolio }) {
       <div className="mx-auto flex max-w-6xl flex-col items-center px-4 pt-20 pb-24 text-center sm:px-6 sm:pt-28 sm:pb-32">
         <Reveal>
           {p?.avatarUrl ? (
-            <Image src={p.avatarUrl} alt={name} width={112} height={112} priority className="size-28 rounded-full border-4 border-background object-cover shadow-lg ring-1 ring-border" />
+            <AvatarViewer src={p.avatarUrl} fullSrc={p.avatarOriginalUrl ?? p.avatarUrl} name={name} />
           ) : (
             <div className="grid size-28 place-items-center rounded-full border-4 border-background bg-primary-strong text-3xl font-semibold text-primary-foreground shadow-lg ring-1 ring-border">
               {initials}

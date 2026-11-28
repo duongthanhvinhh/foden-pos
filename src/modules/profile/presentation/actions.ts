@@ -68,17 +68,23 @@ export async function deleteCollectionItem(collection: string, id: string) {
   );
 }
 
-const uploadSchema = z.object({ kind: z.enum(["avatar", "cv"]), url: z.string().url().max(1000) });
+const storageUrl = z.string().url().max(1000);
+const uploadSchema = z.object({ kind: z.enum(["avatar", "cv"]), url: storageUrl, originalUrl: storageUrl.optional() });
 
-/** The browser uploads straight to Storage (RLS-protected); this persists the public URL. */
-export async function setProfileAsset(kind: "avatar" | "cv", url: string) {
+/**
+ * The browser uploads straight to Storage (RLS-protected); this persists the public URL.
+ * For the avatar, `originalUrl` is the full photo the crop (`url`) was made from.
+ */
+export async function setProfileAsset(kind: "avatar" | "cv", url: string, originalUrl?: string) {
   return runAction(
     "profile.setAsset",
     async () => {
       const c = await getAppContainer();
-      const data = uploadSchema.parse({ kind, url });
-      if (!data.url.includes(`/${c.user.id}/`)) throw new ValidationError("File is outside your storage folder");
-      if (data.kind === "avatar") await c.profile.setAvatar(data.url);
+      const data = uploadSchema.parse({ kind, url, originalUrl });
+      for (const u of [data.url, data.originalUrl]) {
+        if (u && !u.includes(`/${c.user.id}/`)) throw new ValidationError("File is outside your storage folder");
+      }
+      if (data.kind === "avatar") await c.profile.setAvatar(data.url, data.originalUrl ?? null);
       else await c.profile.setCv(data.url);
     },
     { revalidate: paths },

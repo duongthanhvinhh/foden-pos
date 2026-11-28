@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { UploadButton } from "@/components/shared/upload-button";
 import { setProfileAsset } from "./actions";
+import { AvatarUpload } from "./avatar-upload";
 
 export function AssetUploads({ userId, avatarUrl, cvUrl }: { userId: string; avatarUrl: string | null; cvUrl: string | null }) {
   const t = useTranslations("profile");
@@ -17,7 +18,7 @@ export function AssetUploads({ userId, avatarUrl, cvUrl }: { userId: string; ava
         )}
         <div className="flex flex-col gap-1">
           <p className="text-sm font-medium">{t("avatar")}</p>
-          <UploadButton bucket="avatars" userId={userId} accept="image/*" label={t("uploadAvatar")} busyLabel={t("uploading")} onUploaded={({ url }) => setProfileAsset("avatar", url)} />
+          <AvatarUpload userId={userId} />
         </div>
       </div>
       <div className="flex flex-col gap-1">

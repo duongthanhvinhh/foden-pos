@@ -107,7 +107,10 @@
     "placeholderName": "Tên của bạn",
     "latestPostsTitle": "Blog mới nhất",
     "latestPostsEmpty": "Chưa có bài blog nào.",
-    "allPosts": "Xem tất cả"
+    "allPosts": "Xem tất cả",
+    "viewAvatar": "Xem ảnh đại diện của {name}",
+    "avatarDescription": "Ảnh gốc đầy đủ của {name}.",
+    "closeAvatar": "Đóng"
   },
   "contact": {
     "subject": "Chủ đề",
@@ -440,7 +443,18 @@
     "focusAreas": "Trọng tâm hiện tại",
     "messages": "Tin nhắn",
     "empty": "Chưa có gì.",
-    "taglineHint": "Khẩu hiệu của bạn. Luôn hiển thị bằng tiếng Anh trên cả hai phiên bản ngôn ngữ."
+    "taglineHint": "Khẩu hiệu của bạn. Luôn hiển thị bằng tiếng Anh trên cả hai phiên bản ngôn ngữ.",
+    "cropTitle": "Cắt ảnh đại diện",
+    "cropHint": "Khung tròn là phần hiện làm ảnh đại diện. Kéo để chọn vị trí, dùng thanh trượt hoặc cuộn chuột để phóng to. Khi người xem bấm vào ảnh đại diện, họ sẽ thấy toàn bộ ảnh gốc.",
+    "cropSave": "Lưu ảnh",
+    "zoom": "Thu phóng",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "rotate": "Xoay 90°",
+    "avatarSaved": "Đã cập nhật ảnh đại diện.",
+    "avatarFailed": "Không tải được ảnh lên.",
+    "avatarNotImage": "Vui lòng chọn một tệp ảnh.",
+    "avatarTooLarge": "Ảnh lớn hơn {mb} MB."
   },
   "translation": {
     "writtenIn": "Viết bằng",
