@@ -33,7 +33,7 @@ export default async function CalendarPage() {
             ) : (
               <Card className="divide-y">
                 {overview.today.map((e) => (
-                  <div key={e.id} className="p-3 text-sm">
+                  <div key={e.key} className="p-3 text-sm">
                     <p className="font-medium">{e.title}</p>
                     <p className="text-xs text-muted-foreground">{e.allDay ? t("allDay") : `${time(e.startAt)} – ${time(e.endAt)}`} · {t(e.category)}</p>
                   </div>
@@ -45,7 +45,7 @@ export default async function CalendarPage() {
             <Card className="divide-y">
               {overview.upcoming.length === 0 ? <p className="p-3 text-sm text-muted-foreground">{d("noEvents")}</p> : null}
               {overview.upcoming.map((e) => (
-                <div key={e.id} className="p-3 text-sm">
+                <div key={e.key} className="p-3 text-sm">
                   <p className="font-medium">{e.title}</p>
                   <p className="text-xs text-muted-foreground">{format.dateTime(new Date(e.startAt), { dateStyle: "medium", timeStyle: e.allDay ? undefined : "short", timeZone: clock.timeZone })}</p>
                 </div>

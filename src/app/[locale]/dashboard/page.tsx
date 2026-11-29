@@ -57,7 +57,7 @@ export default async function DashboardHome() {
           ) : (
             <Card className="divide-y">
               {overview.today.map((e) => (
-                <div key={e.id} className="flex gap-3 p-3 text-sm">
+                <div key={e.key} className="flex gap-3 p-3 text-sm">
                   <span className="w-12 shrink-0 font-mono text-xs text-muted-foreground">{e.allDay ? "—" : time(e.startAt)}</span>
                   <div className="min-w-0">
                     <p className="truncate font-medium">{e.title}</p>
@@ -114,7 +114,7 @@ export default async function DashboardHome() {
           <Section title={t("upcoming")}>
             <Card className="divide-y">
               {overview.upcoming.slice(0, 5).map((e) => (
-                <div key={e.id} className="p-3 text-sm">
+                <div key={e.key} className="p-3 text-sm">
                   <p className="truncate font-medium">{e.title}</p>
                   <p className="text-xs text-muted-foreground">{format.dateTime(new Date(e.startAt), { weekday: "short", day: "numeric", month: "short", hour: e.allDay ? undefined : "2-digit", minute: e.allDay ? undefined : "2-digit", timeZone: clock.timeZone })}</p>
                 </div>

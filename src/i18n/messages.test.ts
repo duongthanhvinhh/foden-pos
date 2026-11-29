@@ -14,7 +14,8 @@ const flatten = (tree: Tree, prefix = ""): Record<string, string> =>
   );
 const EN = flatten(en as Tree);
 const VI = flatten(vi as Tree);
-const placeholders = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort();
+/** ICU argument names, ignoring plural/select branch bodies such as `one {day}`. */
+const placeholders = (s: string) => [...new Set([...s.matchAll(/(?<!(?:zero|one|two|few|many|other|=\d+)\s*)\{(\w+)\s*[,}]/g)].map((m) => m[1]))].sort();
 
 const root = join(__dirname, "..", "..");
 const sources = (dir: string): string[] =>

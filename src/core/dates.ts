@@ -90,3 +90,43 @@ export function dailySeries<T>(
   }
   return dateRange(from, to).map((date) => ({ date, value: map.get(date) ?? 0 }));
 }
+
+/** Offset (ms) of `timeZone` from UTC at instant `ts`, e.g. +7h for Asia/Ho_Chi_Minh. */
+function zoneOffset(ts: number, timeZone: string): number {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
+      .formatToParts(new Date(ts))
+      .map((p) => [p.type, p.value]),
+  );
+  const asUtc = Date.UTC(+parts.year!, +parts.month! - 1, +parts.day!, +parts.hour!, +parts.minute!, +parts.second!);
+  return asUtc - Math.floor(ts / 1000) * 1000;
+}
+
+/** Wall-clock time of day ("HH:MM:SS") of an instant in `timeZone`. */
+export function localTimeOf(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone, hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(date);
+}
+
+/** The instant at which the wall clock in `timeZone` shows `date` + `time` ("HH:MM[:SS]"). DST-safe. */
+export function zonedToUtc(date: IsoDate, time: string, timeZone: string): Date {
+  const [h = 0, m = 0, s = 0] = time.split(":").map(Number);
+  const [y, mo, d] = date.split("-").map(Number) as [number, number, number];
+  const guess = Date.UTC(y, mo - 1, d, h, m, s);
+  const first = guess - zoneOffset(guess, timeZone);
+  // Re-check at the corrected instant in case it crossed a DST boundary.
+  return new Date(guess - zoneOffset(first, timeZone));
+}
+
+/** 0 = Monday … 6 = Sunday. */
+export function weekdayOf(value: IsoDate): number {
+  return (parseIsoDate(value).getUTCDay() + 6) % 7;
+}
