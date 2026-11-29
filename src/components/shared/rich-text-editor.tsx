@@ -168,7 +168,9 @@ export function RichTextEditor({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
+    // overflow-clip, not overflow-hidden: hidden makes this box the sticky toolbar's scroll container, so
+    // `top-14` pushed the toolbar 56px down over the first lines of text.
+    <div className="overflow-clip rounded-xl border bg-card">
       {editor ? <Toolbar editor={editor} uploading={uploading} onImage={upload ? () => fileInput.current?.click() : undefined} /> : <div className="h-11 border-b" />}
       <EditorContent editor={editor} />
       <input type="hidden" name={name} value={html} />
