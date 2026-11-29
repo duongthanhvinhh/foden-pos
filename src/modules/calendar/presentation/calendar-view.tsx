@@ -1,6 +1,7 @@
 "use client";
 
 import type { DateSelectArg, DatesSetArg, EventClickArg, EventContentArg, EventDropArg } from "@fullcalendar/core";
+import viLocale from "@fullcalendar/core/locales/vi";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin, { type EventResizeDoneArg } from "@fullcalendar/interaction";
 import FullCalendar from "@fullcalendar/react";
@@ -56,10 +57,11 @@ const target = (item: CalendarItem) => ({ id: item.id, occurrenceStart: item.occ
 function EventContent({ arg }: { arg: EventContentArg }) {
   const repeating = Boolean(arg.event.extendedProps.repeating);
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-1 overflow-hidden px-0.5 text-[11px] leading-tight">
-      {arg.timeText ? <span className="opacity-90">{arg.timeText}</span> : null}
-      <span className="truncate font-medium">{arg.event.title}</span>
+    <div className="flex min-w-0 items-center gap-1 overflow-hidden px-0.5 text-[11px] leading-tight">
+      {/* Title first: narrow week columns would otherwise show only the time, which the grid already shows. */}
+      <span className="min-w-0 truncate font-medium">{arg.event.title}</span>
       {repeating ? <Repeat className="size-3 shrink-0 opacity-90" aria-hidden /> : null}
+      {arg.timeText ? <span className="min-w-0 truncate opacity-80">{arg.timeText}</span> : null}
     </div>
   );
 }
@@ -73,6 +75,7 @@ export default function CalendarView({ events }: { events: CalendarItem[] }) {
   const [scope, setScope] = useState<EditScope>("this");
   const compact = useSyncExternalStore(subscribeCompact, () => window.matchMedia(COMPACT_QUERY).matches, () => false);
   const [initialView] = useState(storedView);
+  const [viewType, setViewType] = useState(initialView);
   const [busy, start] = useTransition();
   const byKey = new Map(events.map((e) => [e.key, e]));
 
@@ -128,6 +131,7 @@ export default function CalendarView({ events }: { events: CalendarItem[] }) {
   }
 
   function onDatesSet(arg: DatesSetArg) {
+    setViewType(arg.view.type);
     if (compact) return;
     try {
       window.localStorage.setItem(VIEW_KEY, arg.view.type);
@@ -146,9 +150,11 @@ export default function CalendarView({ events }: { events: CalendarItem[] }) {
           initialView={compact ? "timeGridDay" : initialView}
           headerToolbar={compact ? { left: "prev,next", center: "title", right: "today" } : { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay" }}
           footerToolbar={compact ? { center: "dayGridMonth,timeGridWeek,timeGridDay" } : undefined}
+          locales={[viLocale]}
           locale={locale}
           firstDay={1}
-          height="auto"
+          // Month grows with its rows; time grids get a fixed height so they open scrolled to the morning.
+          height={viewType.startsWith("timeGrid") ? (compact ? 640 : 760) : "auto"}
           nowIndicator
           selectable
           selectMirror
@@ -222,7 +228,7 @@ export default function CalendarView({ events }: { events: CalendarItem[] }) {
             <DialogTitle>{pending?.kind === "delete" ? t("deleteRepeating") : t("moveRepeating")}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-4 p-5">
-            <ScopePicker value={scope} onChange={setScope} name="pending-scope" />
+            <ScopePicker value={scope} onChange={setScope} name="pending-scope" showHint={pending?.kind === "move"} />
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={cancelPending}>
                 {c("cancel")}

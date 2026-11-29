@@ -69,7 +69,7 @@ export function EventFormFields({ draft, repeating = false }: { draft: EventDraf
 }
 
 /** This event / This and following / All events. Submitted as `scope`. */
-export function ScopePicker({ value, onChange, name = "scope" }: { value: EditScope; onChange: (scope: EditScope) => void; name?: string }) {
+export function ScopePicker({ value, onChange, name = "scope", showHint = true }: { value: EditScope; onChange: (scope: EditScope) => void; name?: string; showHint?: boolean }) {
   const t = useTranslations("calendar");
   return (
     <fieldset className="flex flex-col gap-2 rounded-lg border p-3 sm:col-span-2">
@@ -80,7 +80,7 @@ export function ScopePicker({ value, onChange, name = "scope" }: { value: EditSc
           {t(`scope_${s}`)}
         </label>
       ))}
-      {value === "all" ? <p className="text-xs text-muted-foreground">{t("scopeHint")}</p> : null}
+      {showHint && value === "all" ? <p className="text-xs text-muted-foreground">{t("scopeHint")}</p> : null}
     </fieldset>
   );
 }
