@@ -105,7 +105,7 @@
     "focusSubtitle": "Where my time and energy go right now.",
     "journeyTitle": "Life journey",
     "learningTitle": "Study log",
-    "learningSubtitle": "How much and how regularly I study, live from my private tracker. Progress toward each goal is under Current focus.",
+    "learningSubtitle": "",
     "weeklyStudy": "Study time per week, last 8 weeks",
     "contactTitle": "Get in touch",
     "contactSubtitle": "Questions, collaboration or just a hello. I read every message.",
@@ -133,7 +133,7 @@
   "contact": {
     "subject": "Subject",
     "message": "Message",
-    "anonymousHint": "Messages are anonymous: I don't receive your name or email.",
+    "anonymousHint": "Messages are anonymous.",
     "send": "Send message",
     "sending": "Sending…",
     "sent": "Thank you! Your message has been sent.",
