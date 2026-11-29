@@ -36,7 +36,8 @@ export class AssistantService {
       messages: AiMessageRepository;
       tools: ToolExecutor;
       clock: Clock;
-      ownerName: string;
+      /** Resolved lazily, only when a message is sent. */
+      ownerName: () => Promise<string>;
       aiEnabled: boolean;
     },
   ) {}
@@ -65,11 +66,11 @@ export class AssistantService {
       conversationId = (await conversations.create({ title: conversationTitle(request.message) })).id;
     }
 
-    const history = await messages.listByConversation(conversationId, HISTORY_LIMIT);
+    const [history, ownerName] = await Promise.all([messages.listByConversation(conversationId, HISTORY_LIMIT), this.deps.ownerName()]);
     await messages.add({ conversationId, role: "user", content: request.message, tokens: null });
 
     const { text, tokens } = await model.chatWithTools({
-      system: systemPrompt({ today: clock.today(), timeZone: clock.timeZone, ownerName: this.deps.ownerName }),
+      system: systemPrompt({ today: clock.today(), timeZone: clock.timeZone, ownerName }),
       history: history.map((m) => ({ role: m.role, content: m.content })),
       message: request.message,
       tools: toolDefinitions,

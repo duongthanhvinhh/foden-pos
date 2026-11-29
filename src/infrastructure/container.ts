@@ -7,6 +7,7 @@ import { LlmTranslator } from "@/infrastructure/ai/llm-translator";
 import { createLogger } from "@/infrastructure/logger";
 import { env, isSupabaseConfigured } from "@/infrastructure/env";
 import { sanitizeRichText } from "@/infrastructure/html/sanitize";
+import { claimsToUser } from "@/infrastructure/supabase/middleware";
 import { createSupabasePublicClient, createSupabaseServerClient } from "@/infrastructure/supabase/server";
 import { AssistantService, InsightService } from "@/modules/ai/application/assistant.service";
 import { ToolExecutor } from "@/modules/ai/application/tools";
@@ -55,9 +56,9 @@ const reportTranslationError = (error: unknown) => translationLog.warn("translat
  */
 export const getAppContainer = cache(async () => {
   const db = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await db.auth.getUser();
+  // Verified locally (asymmetric signing key), so no Auth-server round trip per request.
+  const { data } = await db.auth.getClaims();
+  const user = claimsToUser(data?.claims);
   if (!user) throw new UnauthorizedError();
 
   const settings = new SettingsService(new SupabaseSettingsRepository(db), user.id);
@@ -88,18 +89,17 @@ export const getAppContainer = cache(async () => {
     reportTranslationError,
   );
 
-  const assistant = async () => {
-    const me = await profile.getProfile().catch(() => null);
-    return new AssistantService({
+  // Synchronous: the owner's name is only needed when sending a message, not to render the page.
+  const assistant = () =>
+    new AssistantService({
       model,
       conversations: createAiConversationRepository(db),
       messages: new SupabaseAiMessageRepository(db),
       tools: new ToolExecutor({ snapshot, calendar, goals, learning, habits, sports, reading, clock, monthlyReadingGoal: prefs.monthlyReadingGoal }),
       clock,
-      ownerName: me?.fullName ?? "",
+      ownerName: () => profile.getProfile().then((me) => me.fullName ?? "", () => ""),
       aiEnabled: prefs.aiEnabled,
     });
-  };
   const insights = new InsightService({ model, insights: new SupabaseAiInsightRepository(db), snapshot, clock });
 
   return {

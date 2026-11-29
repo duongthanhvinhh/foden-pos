@@ -14,11 +14,11 @@ export async function AssistantView({ selected }: { selected?: string }) {
   const t = await getTranslations("ai");
   const d = await getTranslations("dashboard");
   const container = await getAppContainer();
-  const assistant = await container.assistant();
-  const conversations = await assistant.listConversations();
+  const assistant = container.assistant();
+  // In parallel: RLS already limits messages to the owner; an unknown id still 404s below.
+  const [conversations, history] = await Promise.all([assistant.listConversations(), selected ? assistant.history(selected) : Promise.resolve([])]);
   const active = conversations.find((x) => x.id === selected);
   if (selected && !active) notFound();
-  const history = active ? await assistant.history(active.id) : [];
 
   return (
     <>

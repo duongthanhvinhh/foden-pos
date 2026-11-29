@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
     const body = chatRequestSchema.parse(await request.json());
     const container = await getAppContainer();
     assertRateLimit(`chat:${container.user.id}`, 15, 60_000);
-    const assistant = await container.assistant();
+    const assistant = container.assistant();
     return NextResponse.json(await assistant.chat(body));
   } catch (error) {
     return errorResponse(error, "api/ai/chat", request);
